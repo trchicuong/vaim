@@ -1,0 +1,31 @@
+:root {
+  --es-bg: #090b0f;
+  --es-bg-deep: #06080b;
+  --es-panel: #10131a;
+  --es-raised: #171b23;
+  --es-raised-2: #1e232d;
+  --es-line: #272d39;
+  --es-line-2: #343b4a;
+  --es-text: #f4f5f7;
+  --es-soft: #d6d9df;
+  --es-muted: #9aa1ae;
+  --es-dim: #6b7280;
+  --es-red: #ff4655;
+  --es-red-2: #ff6b77;
+  --es-red-d: #c42f3c;
+  --es-red-wash: rgb(255 70 85 / 0.14);
+  --es-green: #4ade80;
+  --es-gold: #f5b941;
+
+  --font-display: 'Barlow Condensed', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  --es-slant: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  --es-slant-sm: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  --es-cut: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+  --es-cut-lg: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+
+  --max-w: 1240px;
+  --nav-h: 68px;
+}
