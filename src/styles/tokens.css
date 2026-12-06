@@ -1,31 +1,78 @@
 :root {
-  --es-bg: #090b0f;
-  --es-bg-deep: #06080b;
-  --es-panel: #10131a;
-  --es-raised: #171b23;
-  --es-raised-2: #1e232d;
-  --es-line: #272d39;
-  --es-line-2: #343b4a;
-  --es-text: #f4f5f7;
-  --es-soft: #d6d9df;
-  --es-muted: #9aa1ae;
-  --es-dim: #6b7280;
-  --es-red: #ff4655;
-  --es-red-2: #ff6b77;
-  --es-red-d: #c42f3c;
-  --es-red-wash: rgb(255 70 85 / 0.14);
-  --es-green: #4ade80;
-  --es-gold: #f5b941;
+  /* Unified Obsidian-Tactical Surface Hierarchy */
+  --bg-base: #0b1118;
+  --bg-alt: #0f1722;
+  --bg-footer: #070b10;
+  --surface: #131d2a;
+  --surface-elev: #192636;
+  --surface-btn-core: #0c141e;
 
-  --font-display: 'Barlow Condensed', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
-  --font-sans: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  /* Text Hierarchy (WCAG AA/AAA verified on dark surfaces) */
+  --text-primary: #f3f5f7;
+  --text-secondary: #a2aebc;
+  --text-muted: #7f8d9d;
+  --text-white: #ffffff;
 
-  --es-slant: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  --es-slant-sm: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
-  --es-cut: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
-  --es-cut-lg: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+  /* Surgical Crimson Accents */
+  --accent: #ff4655;
+  --accent-fill: #d62839;
+  --accent-glow: rgba(255, 70, 85, 0.28);
+  --accent-glow-strong: rgba(255, 70, 85, 0.46);
+  --accent-subtle: rgba(255, 70, 85, 0.12);
 
-  --max-w: 1240px;
-  --nav-h: 68px;
+  /* Hairlines, Vignettes & Shadows */
+  --border-subtle: rgba(243, 245, 247, 0.09);
+  --border-default: rgba(243, 245, 247, 0.16);
+  --border-strong: rgba(243, 245, 247, 0.3);
+  --border-accent: rgba(255, 70, 85, 0.55);
+  --portal-vignette-center: rgba(11, 17, 24, 0.48);
+  --portal-vignette-edge: rgba(7, 11, 16, 0.94);
+  --portal-crimson-aura: rgba(255, 70, 85, 0.12);
+  --header-scrolled: rgba(8, 12, 18, 0.94);
+  --backdrop-dark: rgba(7, 11, 16, 0.92);
+  --shadow-elev: 0 14px 36px rgba(0, 0, 0, 0.38);
+  --shadow-portal-btn:
+    0 0 28px rgba(255, 70, 85, 0.24),
+    inset 0 0 18px rgba(255, 70, 85, 0.12);
+  --shadow-portal-btn-hover:
+    0 0 40px rgba(255, 70, 85, 0.44),
+    inset 0 0 24px rgba(255, 255, 255, 0.12);
+  --text-shadow-hero: 0 4px 28px rgba(0, 0, 0, 0.65);
+  --beam-crimson: rgba(255, 70, 85, 0.45);
+  --beam-white: rgba(255, 255, 255, 0.62);
+  --beam-border-bright: rgba(255, 130, 140, 0.95);
+  --agent-stage-glow: rgba(255, 70, 85, 0.16);
+  --agent-watermark: rgba(243, 245, 247, 0.045);
+
+  /* Single Unified Font Family */
+  --font-main: 'Be Vietnam Pro', sans-serif;
+
+  /* Fluid Typographic Scale */
+  --text-portal: clamp(34px, 4.6vw, 64px);
+  --text-heading: clamp(24px, 2.6vw, 34px);
+  --text-body: 15px;
+
+  /* Strict 8px Rhythm Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-18: 72px;
+
+  /* Sharp Tactical Geometry */
+  --radius-sharp: 0px;
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-base: 280ms;
+  --ease-tactical: cubic-bezier(0.06, 0.81, 0, 0.98);
+
+  /* Layout */
+  --max-w: 1120px;
+  --nav-h: 64px;
 }

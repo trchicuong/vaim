@@ -1,59 +1,304 @@
-/* FAQ Accordion (modern-web-guidance: accordion) */
+/* Standard Tactical Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-sharp);
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-tactical),
+    color var(--dur-base) var(--ease-tactical),
+    border-color var(--dur-base) var(--ease-tactical),
+    box-shadow var(--dur-base) var(--ease-tactical),
+    transform var(--dur-fast) var(--ease-tactical);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn svg {
+  flex: none;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.btn-primary {
+  background: var(--accent-fill);
+  color: var(--text-white);
+  border: 1px solid var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--text-white);
+  color: var(--bg-base);
+  border-color: var(--text-white);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-elev);
+  color: var(--text-white);
+  border-color: var(--text-white);
+}
+
+/* =========================================================
+   Signature AAA Portal Download Button (LoL Recessed Glow × VALORANT Sweep)
+   ========================================================= */
+.btn-portal-download {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  min-height: 58px;
+  padding: 0 42px;
+  background: var(--surface-btn-core);
+  color: var(--text-white);
+  border: 2px solid var(--accent);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  box-shadow: var(--shadow-portal-btn);
+}
+
+/* Detached outer tactical hairline frame */
+.btn-portal-download::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--border-default);
+  pointer-events: none;
+  transition:
+    inset var(--dur-base) var(--ease-tactical),
+    border-color var(--dur-base) var(--ease-tactical);
+}
+
+/* Clipped diagonal crimson sweep + traveling specular light beam */
+.btn-portal-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.btn-portal-fill {
+  position: absolute;
+  inset: -2px -24px;
+  background: var(--accent-fill);
+  transform: translateX(-108%) skewX(-16deg);
+  transition: transform 340ms var(--ease-tactical);
+}
+
+.btn-portal-sheen {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 58%;
+  height: 140%;
+  background: linear-gradient(
+    108deg,
+    transparent 16%,
+    var(--beam-crimson) 38%,
+    var(--beam-white) 50%,
+    var(--beam-crimson) 62%,
+    transparent 84%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  opacity: 0;
+}
+
+/* Traveling perimeter border light ribbon */
+.btn-portal-edge {
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-tactical);
+  -webkit-mask:
+    linear-gradient(var(--text-white) 0 0) content-box,
+    linear-gradient(var(--text-white) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(var(--text-white) 0 0) content-box,
+    linear-gradient(var(--text-white) 0 0);
+  mask-composite: exclude;
+}
+
+.btn-portal-edge::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    transparent 0deg,
+    var(--accent) 32deg,
+    var(--text-white) 52deg,
+    var(--accent) 72deg,
+    transparent 108deg,
+    transparent 180deg,
+    var(--accent) 212deg,
+    var(--text-white) 232deg,
+    var(--accent) 252deg,
+    transparent 288deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: portal-edge-orbit 2.4s linear infinite paused;
+}
+
+@keyframes portal-edge-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes portal-beam-sweep {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(300%) skewX(-18deg);
+  }
+}
+
+.btn-portal-download:hover,
+.btn-portal-download:focus-visible {
+  color: var(--text-white);
+  border-color: var(--beam-border-bright);
+  box-shadow: var(--shadow-portal-btn-hover);
+}
+
+.btn-portal-download:hover::before,
+.btn-portal-download:focus-visible::before {
+  inset: -5px;
+  border-color: var(--accent);
+}
+
+.btn-portal-download:hover .btn-portal-fill,
+.btn-portal-download:focus-visible .btn-portal-fill {
+  transform: translateX(0) skewX(-16deg);
+}
+
+.btn-portal-download:hover .btn-portal-sheen,
+.btn-portal-download:focus-visible .btn-portal-sheen {
+  opacity: 1;
+  animation: portal-beam-sweep 1.5s var(--ease-tactical) infinite;
+}
+
+.btn-portal-download:hover .btn-portal-edge,
+.btn-portal-download:focus-visible .btn-portal-edge {
+  opacity: 1;
+}
+
+.btn-portal-download:hover .btn-portal-edge::before,
+.btn-portal-download:focus-visible .btn-portal-edge::before {
+  animation-play-state: running;
+}
+
+.btn-portal-download:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-portal-fill,
+  .btn-portal-sheen,
+  .btn-portal-edge::before {
+    transition: none;
+    animation: none;
+  }
+
+  .btn-portal-sheen,
+  .btn-portal-edge {
+    display: none;
+  }
+
+  .btn-portal-download:hover,
+  .btn-portal-download:focus-visible {
+    background: var(--accent-fill);
+  }
+}
+
+/* =========================================================
+   Clean Hairline FAQ Accordion with Inline SVG Chevron
+   ========================================================= */
 .faq-list {
   display: grid;
-  gap: 10px;
+  border-bottom: 1px solid var(--border-default);
 }
 
 .faq-item {
-  background: var(--es-panel);
-  border: 1px solid var(--es-line);
-  transition: border-color 0.2s;
+  border-top: 1px solid var(--border-default);
+  background: transparent;
+  transition: background-color var(--dur-base) var(--ease-tactical);
 }
 
 .faq-item[open] {
-  border-color: var(--es-line-2);
-  border-left: 3px solid var(--es-red);
+  background: var(--surface);
 }
 
 .faq-item > summary {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 18px 20px;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--es-text);
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 54px;
+  padding: var(--space-4) var(--space-5);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-white);
   cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-tactical);
 }
 
 .faq-item > summary::-webkit-details-marker {
   display: none;
 }
 
-.faq-item > summary::before {
-  content: '';
-  inline-size: 1.05em;
-  block-size: 1.05em;
-  flex-shrink: 0;
-  background-color: var(--es-red-2);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
-  rotate: -90deg;
-}
-
-.faq-item[open] > summary::before {
-  rotate: 0deg;
-}
-
 .faq-item > summary:hover {
-  background: rgb(255 255 255 / 0.03);
+  background: var(--surface);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .faq-item > summary::before {
-    transition: rotate 0.2s ease;
+.faq-chevron {
+  flex: none;
+  color: var(--text-secondary);
+  transition:
+    transform var(--dur-base) var(--ease-tactical),
+    color var(--dur-base) var(--ease-tactical);
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-chevron {
+    transition: none;
   }
 }
 
@@ -70,44 +315,40 @@
 @media (prefers-reduced-motion: no-preference) {
   .faq-item::details-content {
     transition: block-size, content-visibility, display;
-    transition-duration: 0.28s;
-    transition-timing-function: ease-in-out;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-tactical);
     transition-behavior: allow-discrete;
   }
 }
 
 .faq-body {
-  padding: 0 20px 18px 46px;
-  color: var(--es-soft);
+  padding: 0 var(--space-5) var(--space-5);
+  color: var(--text-secondary);
   font-size: 14.5px;
-  line-height: 1.7;
+  line-height: 1.65;
+  max-width: 72ch;
 }
 
-.faq-body code {
-  padding: 2px 6px;
-  background: var(--es-raised);
-  border: 1px solid var(--es-line);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--es-text);
-}
-
-/* Lightbox Modal Dialog (light-dismiss, top-layer animation, overscroll containment) */
+/* =========================================================
+   Lightbox Modal Dialog
+   ========================================================= */
 dialog.lightbox {
-  width: min(1140px, calc(100vw - 32px));
+  width: min(1080px, calc(100vw - var(--space-8)));
   max-width: none;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - var(--space-8));
   margin: auto;
   padding: 0;
-  border: 1px solid var(--es-line-2);
-  border-top: 4px solid var(--es-red);
-  background: var(--es-panel);
-  color: var(--es-text);
-  box-shadow: 0 30px 90px rgb(0 0 0 / 0.85);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sharp);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-elev);
   opacity: 0;
+  overflow: hidden;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: ease-out;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-tactical);
   transition-behavior: allow-discrete;
 }
 
@@ -117,17 +358,17 @@ dialog.lightbox:modal {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.lightbox {
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
 }
 
 dialog.lightbox::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(5 7 10 / 0);
+  background-color: transparent;
   transition-property: background-color, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: ease-out;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-tactical);
   transition-behavior: allow-discrete;
 }
 
@@ -148,95 +389,136 @@ dialog.lightbox::backdrop {
 
   @starting-style {
     :is(dialog.lightbox[open]):where(:not([data-closing])) {
-      transform: scale(0.95);
+      transform: scale(0.97);
     }
   }
 }
 
 :is(dialog.lightbox[open]):where(:not([data-closing]))::backdrop {
-  background-color: rgb(5 7 10 / 0.85);
-  backdrop-filter: blur(6px);
+  background-color: var(--backdrop-dark);
 }
 
 @starting-style {
   :is(dialog.lightbox[open]):where(:not([data-closing]))::backdrop {
-    background-color: rgb(5 7 10 / 0);
+    background-color: transparent;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   dialog.lightbox,
   dialog.lightbox::backdrop {
-    transition-duration: 0.1s;
+    transition-duration: var(--dur-fast);
   }
 }
 
 .lightbox-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--es-line);
-  background: var(--es-raised);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-footer);
 }
 
 .lightbox-caption {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-white);
 }
 
 .lightbox-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex: none;
 }
 
 .lightbox-count {
-  color: var(--es-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  margin-right: 4px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: var(--space-1);
 }
 
 .lightbox-btn {
-  min-height: 34px;
-  padding: 0 12px;
-  background: var(--es-raised-2);
-  border: 1px solid var(--es-line-2);
-  color: var(--es-text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  min-width: 40px;
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sharp);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-tactical),
+    color var(--dur-base) var(--ease-tactical),
+    border-color var(--dur-base) var(--ease-tactical);
 }
 
 .lightbox-btn:hover {
-  border-color: var(--es-red-2);
-  color: #fff;
+  background: var(--surface-elev);
+  border-color: var(--text-white);
+  color: var(--text-white);
 }
 
 .lightbox-btn-close {
-  background: var(--es-red);
-  border-color: var(--es-red);
-  color: #fff;
+  background: var(--accent-fill);
+  border-color: var(--accent);
+  color: var(--text-white);
+}
+
+.lightbox-btn-close:hover {
+  background: var(--text-white);
+  border-color: var(--text-white);
+  color: var(--bg-base);
 }
 
 .lightbox-stage {
-  padding: 14px;
+  padding: var(--space-3);
   display: grid;
   place-items: center;
-  background: var(--es-bg-deep);
+  background: var(--bg-base);
 }
 
 .lightbox-stage img {
-  max-height: calc(100dvh - 140px);
+  max-height: calc(100dvh - 150px);
   width: auto;
   max-width: 100%;
+  border: 1px solid var(--border-subtle);
   object-fit: contain;
+}
+
+@media (pointer: coarse), (max-width: 1024px) {
+  .btn-sm,
+  .lightbox-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .btn-portal-download {
+    width: 100%;
+    padding: 0 var(--space-6);
+    font-size: 14.5px;
+  }
+
+  .faq-item > summary {
+    padding: var(--space-3) var(--space-4);
+    font-size: 15px;
+  }
+
+  .faq-body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
 }

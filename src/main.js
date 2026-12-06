@@ -36,38 +36,84 @@ if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &
   }
 }
 
-/* 2. Responsive Navbar Toggle */
+/* 2. Responsive Navbar Toggle & Scroll Header Solidifier */
 const header = document.getElementById('top-header');
 const navToggle = document.getElementById('nav-toggle');
 const primaryNav = document.getElementById('primary-nav');
+const portalHero = document.getElementById('top');
+
+if (header && portalHero) {
+  const syncHeaderScroll = () => {
+    header.classList.toggle('is-scrolled', window.scrollY > 40);
+  };
+  syncHeaderScroll();
+  window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+}
 
 if (header && navToggle && primaryNav) {
+  const closeNav = (restoreFocus = false) => {
+    if (!header.classList.contains('is-open')) return;
+    header.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) navToggle.focus();
+  };
+
   navToggle.addEventListener('click', () => {
     const open = header.classList.toggle('is-open');
     navToggle.setAttribute('aria-expanded', String(open));
   });
+
   primaryNav.addEventListener('click', (event) => {
-    if (event.target.closest('a') && header.classList.contains('is-open')) {
-      header.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
-    }
+    if (event.target.closest('a')) closeNav();
   });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeNav(true);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) closeNav();
+  });
+}
+
+/* 2b. Main Feature Hub Tabs & Deep-Link Triggers */
+const hubTabs = document.querySelectorAll('[data-hub-tab]');
+const hubPanels = document.querySelectorAll('[data-hub-panel]');
+
+function activateHubTab(name) {
+  if (!name || !hubTabs.length) return;
+  for (const tab of hubTabs) {
+    tab.setAttribute('aria-selected', String(tab.dataset.hubTab === name));
+  }
+  for (const panel of hubPanels) {
+    panel.hidden = panel.dataset.hubPanel !== name;
+  }
+}
+
+for (const tab of hubTabs) {
+  tab.addEventListener('click', () => activateHubTab(tab.dataset.hubTab));
+}
+
+for (const trigger of document.querySelectorAll('[data-open-hub]')) {
+  trigger.addEventListener('click', () => activateHubTab(trigger.dataset.openHub));
 }
 
 /* 3. Interactive Map Inspector */
 const MAPS = [
-  { id: 'ascent', name: 'Ascent', badge: 'Pre-aim & Retake', drills: '16 bài — A Main, Mid Market, B Site', tech: 'Bản đồ 2 site tiêu chuẩn', desc: 'Luyện kiểm soát Mid, kiểm tra góc B Main / Market và retake A Site từ Heaven hoặc Tree.' },
-  { id: 'sunset', name: 'Sunset', badge: 'Chống Flash & Swing', drills: '15 bài — Mid Top, Market, A/B Retake', tech: 'Phản xạ Flash & Giữ Site', desc: 'Bao gồm các bài chống flash từ đối thủ, kiểm tra cầu thang Mid và giữ B Site trước bot đẩy site.' },
-  { id: 'triad', name: 'Haven', badge: '3 Bombsite', drills: '13 bài — A Long, C Long Op, Mid Window', tech: 'Tối ưu tầm nhìn đường dài', desc: 'Luyện giữ góc xa với Operator tại A Long / C Long và xử lý những pha peek bất ngờ ở Mid Window.' },
-  { id: 'duality', name: 'Bind', badge: 'Teleporter & Hookah', drills: '6 bài — A Short, Showers, Hookah, B Long', tech: 'Góc hẹp & Cổng dịch chuyển', desc: 'Tập clear từng góc hẹp tại Showers, Hookah, Lamps và phản xạ trade kill khi đẩy B Long hoặc A Short.' },
-  { id: 'bonsai', name: 'Split', badge: 'Dây đu dọc', drills: '15 bài — Mid Mail, A Ramp, B Heaven', tech: 'Có dây đu dọc (Zipline)', desc: 'Thực hành clear các góc chênh lệch độ cao tại A Ramp, Mid Mail và tương tác dây đu trong bản đồ.' },
-  { id: 'jam', name: 'Lotus', badge: '3 Bombsite & Dây đu', drills: '7 bài — A Rubble, C Long Hold Op', tech: 'Cửa xoay & Có dây đu dọc (Zipline)', desc: 'Tập kê góc dài khu vực C Mound / Long trước sniper tầm xa, kiểm soát A Rubble và khu vực dây đu.' },
-  { id: 'port', name: 'Icebox', badge: 'Độ cao đa tầng', drills: '6 bài — A Belt, B Green, Mid to Kitchen', tech: 'Thùng đa tầng & Dây đu dọc (Zipline)', desc: 'Luyện bắn mục tiêu trên cao, tương tác dây đu và xử lý góc kê đa tầng tại A Site và Kitchen.' },
-  { id: 'pitt', name: 'Pearl', badge: 'Đường đẩy dài', drills: '6 bài — A Main, B Long, Mid Connector', tech: 'Hành lang dài & Giao tranh tầm trung-xa', desc: 'Tối ưu khả năng giữ góc và kê tâm ổn định trong các bài đẩy A Main, B Long và kiểm soát B Site.' },
-  { id: 'infinity', name: 'Abyss', badge: 'Bản đồ mở & Dây đu', drills: '6 bài — A Site, Mid Catwalk, B Main', tech: 'Mép vực mở & Dây đu dọc (Zipline)', desc: 'Kiểm soát tâm ngang tại các hành lang dài, vị trí mép vực và các điểm lên xuống bằng dây đu.' },
-  { id: 'rook', name: 'Corrode', badge: 'Bản đồ mới', drills: '8 bài — Pre-aim & Solo Duel', tech: 'Góc kê tầm gần-trung & Va chạm chi tiết', desc: 'Luyện clear các góc khuất tầm gần, kiểm soát hành lang giao tranh và giữ site ổn định trước bot.' },
-  { id: 'plummet', name: 'Summit', badge: 'Bản đồ lớn & Dây đu', drills: '6 bài — Duel đa tầng & Dây đu', tech: 'Nhiều tầng cao & Dây đu dọc (Zipline)', desc: 'Thử thách kỹ năng kiểm soát góc đứng chênh lệch độ cao và di chuyển qua dây đu giữa các khu vực.' },
-  { id: 'training', name: 'Training Range', badge: 'Cơ bản & Target Workshop', drills: 'Gridshot, Tracking, Flick', tech: 'Không gian tập tiêu chuẩn FPS nhẹ', desc: 'Phòng tập tiêu chuẩn để khởi động cổ tay, đo tốc độ phản xạ và luyện tracking mục tiêu ổn định.' },
+  { id: 'ascent', name: 'Ascent', badge: 'Pre-aim & Retake', drills: 'A Main, Mid Market, B Site — Pre-aim & Retake', tech: 'Bản đồ 2 site tiêu chuẩn', desc: 'Luyện kiểm soát Mid, kiểm tra góc B Main / Market và Retake A Site từ Heaven hoặc Tree.' },
+  { id: 'sunset', name: 'Sunset', badge: 'Anti-flash & Giữ Site', drills: 'Mid Top, Market, A/B Retake & Anti-flash', tech: 'Phản xạ Anti-flash & Giữ Site', desc: 'Bao gồm các bài Anti-flash từ đối thủ, kiểm tra cầu thang Mid và giữ B Site trước bot đẩy site.' },
+  { id: 'fracture', name: 'Fracture', badge: 'Mới • Có Zipline', drills: 'A Main, A Dish, B Arcade, Zipline — Pre-aim & Retake', tech: '2 hướng ép site & Dây đu (Zipline)', desc: 'Bản đồ mới bổ sung hỗ trợ dây đu (zipline) cắt ngang trung tâm, luyện phòng thủ hai hướng và clear góc đa tầng tại A Dish, B Tower.' },
+  { id: 'haven', name: 'Haven', badge: '3 Bombsite', drills: 'A Long, C Long Op, Mid Window', tech: '3 Bombsite & Góc bắn đường dài', desc: 'Luyện giữ góc xa với Operator tại A Long / C Long và xử lý những pha peek bất ngờ ở Mid Window.' },
+  { id: 'bind', name: 'Bind', badge: 'Teleporter & Hookah', drills: 'A Short, Showers, Hookah, B Long', tech: 'Góc hẹp & Cổng dịch chuyển', desc: 'Tập clear từng góc hẹp tại Showers, Hookah, Lamps và phản xạ trade kill khi đẩy B Long hoặc A Short.' },
+  { id: 'split', name: 'Split', badge: 'Có Zipline', drills: 'Mid Mail, A Ramp, B Heaven & Dây đu', tech: 'Chênh lệch độ cao & Dây đu (Zipline)', desc: 'Thực hành clear các góc chênh lệch độ cao tại A Ramp, Mid Mail và tương tác dây đu trong bản đồ.' },
+  { id: 'lotus', name: 'Lotus', badge: '3 Site & Zipline', drills: 'A Rubble, B Main, C Long Hold Op', tech: 'Cửa xoay & Dây đu (Zipline)', desc: 'Tập kê góc dài khu vực C Mound / Long trước sniper tầm xa, kiểm soát A Rubble và khu vực dây đu.' },
+  { id: 'icebox', name: 'Icebox', badge: 'Có Zipline', drills: 'A Belt, B Green, Mid to Kitchen', tech: 'Thùng đa tầng & Dây đu (Zipline)', desc: 'Luyện bắn mục tiêu trên cao, tương tác dây đu và xử lý góc kê đa tầng tại A Site và Kitchen.' },
+  { id: 'pearl', name: 'Pearl', badge: 'Đường đẩy dài', drills: 'A Main, B Long, Mid Connector', tech: 'Hành lang dài & Giao tranh tầm trung-xa', desc: 'Tối ưu khả năng giữ góc và kê Crosshair ổn định trong các bài đẩy A Main, B Long và kiểm soát B Site.' },
+  { id: 'abyss', name: 'Abyss', badge: 'Mép vực & Zipline', drills: 'A Site, Mid Catwalk, B Main', tech: 'Mép vực mở & Dây đu (Zipline)', desc: 'Kiểm soát tâm ngang tại các hành lang dài, vị trí mép vực và các điểm lên xuống bằng dây đu.' },
+  { id: 'corrode', name: 'Corrode', badge: 'Pre-aim & Solo Duel', drills: 'Hành lang tầm gần-trung, Giữ Site & Solo Duel', tech: 'Góc kê tầm gần-trung & Va chạm chi tiết', desc: 'Luyện clear các góc khuất tầm gần, kiểm soát hành lang giao tranh và giữ site ổn định trước bot.' },
+  { id: 'summit', name: 'Summit', badge: 'Đa tầng & Zipline', drills: 'Duel đa tầng, Kiểm soát độ cao & Dây đu', tech: 'Nhiều tầng cao & Dây đu (Zipline)', desc: 'Thử thách kỹ năng kiểm soát góc đứng chênh lệch độ cao và di chuyển qua dây đu giữa các khu vực.' },
+  { id: 'aim-rush', name: 'Aim Rush / Reflex', badge: '3 Đấu Trường', drills: 'Layout 1, Layout 2, Boxyard', tech: 'Tùy chọn số lượng bot & Chỉ tính Headshot', desc: '3 đấu trường chuyên biệt cho Aim Rush và Aim Reflex, tùy chỉnh số lượng bot tràn vào liên tục và hỗ trợ chế độ chỉ tính Headshot.' },
+  { id: 'range', name: 'Range', badge: 'Trường Bắn & Đấu Ult', drills: 'Bot Tracking, Tracking 360, Air Tracking, Gridshot', tech: 'Trường bắn chuẩn & Đấu kỹ năng Đặc vụ', desc: 'Trường bắn (Range) khởi động cổ tay, luyện Bot Tracking / Air Tracking và đấu đơn kỹ năng Iso Ult (Kill Contract), Counter Raze Ult.' },
 ];
 
 const mapChips = document.getElementById('map-chips');
@@ -282,5 +328,125 @@ if (lightbox && lbImg && lbCaption && lbCount) {
   lightbox.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft') showShot(currentIdx - 1);
     if (event.key === 'ArrowRight') showShot(currentIdx + 1);
+  });
+}
+
+/* 8. Interactive VALORANT Agent Select Stage */
+const AGENTS = [
+  {
+    id: 'jett',
+    name: 'Jett',
+    role: 'Duelist',
+    img: './images/jett.webp',
+    summary: 'Cơ động tầm cao, lướt thoát góc kê và kết liễu bằng bộ phi tiêu Blade Storm chuẩn xác.',
+    abilities: [
+      { title: 'Tailwind & Drift', desc: 'Lướt nhanh đổi vị trí và lướt lơ lửng trên không.' },
+      { title: 'Updraft', desc: 'Bật cao chiếm góc bất ngờ trên thùng và điểm cao.' },
+      { title: 'Cloudburst', desc: 'Ném khói uốn cong theo hướng tâm ngắm Crosshair.' },
+      { title: 'Blade Storm', desc: 'Phóng 5 phi tiêu chuẩn xác khi di chuyển hoặc bật nhảy.' },
+    ],
+  },
+  {
+    id: 'neon',
+    name: 'Neon',
+    role: 'Duelist',
+    img: './images/neon.webp',
+    summary: 'Bứt tốc với High Gear kết hợp trượt ngang để luyện flick và tracking ở tốc độ cao.',
+    abilities: [
+      { title: 'High Gear', desc: 'Chạy tăng tốc liên tục để tạo áp lực di chuyển vào site.' },
+      { title: 'Slide', desc: 'Trượt tốc độ cao qua góc kê và giữ tâm ổn định khi bắn trả.' },
+    ],
+  },
+  {
+    id: 'chamber',
+    name: 'Chamber',
+    role: 'Sentinel',
+    img: './images/chamber.webp',
+    summary: 'Đặc vụ chuyên vũ khí ngắm chuẩn xác với súng lục hạng nặng và súng bắn tỉa riêng.',
+    abilities: [
+      { title: 'Headhunter (Q)', desc: 'Súng lục hạng nặng có ngắm ADS sắc nét và cơ số đạn riêng.' },
+      { title: 'Tour de Force (X)', desc: 'Súng bắn tỉa hỗ trợ ngắm 2x chuẩn xác cho các góc dài.' },
+    ],
+  },
+  {
+    id: 'reyna',
+    name: 'Reyna',
+    role: 'Duelist',
+    img: './images/reyna.webp',
+    summary: 'Tự hồi phục hoặc thoát giao tranh qua cầu linh hồn sau mỗi pha hạ gục bot trong site.',
+    abilities: [
+      { title: 'Devour', desc: 'Hấp thụ cầu linh hồn để hồi phục sau khi hạ gục bot.' },
+      { title: 'Dismiss & Counter Ult', desc: 'Lướt thoát qua cầu linh hồn và đóng vai chính trong Counter Raze Ult.' },
+    ],
+  },
+  {
+    id: 'iso',
+    name: 'Iso',
+    role: 'Duelist',
+    img: './images/iso.webp',
+    summary: 'Bật khiên hấp thụ sát thương sau hạ gục và bước vào đấu trường tay đôi Kill Contract.',
+    abilities: [
+      { title: 'Double Tap', desc: 'Kích hoạt lớp khiên hấp thụ phát đạn đầu tiên sau khi hạ gục.' },
+      { title: 'Kill Contract', desc: 'Chế độ đấu đơn kỹ năng đặc trưng luyện phản xạ đối đầu 1v1.' },
+    ],
+  },
+  {
+    id: 'raze',
+    name: 'Raze',
+    role: 'Duelist',
+    img: './images/raze.webp',
+    summary: 'Tạo quỹ đạo bay bất ngờ bằng Blast Pack và luyện phản xạ chuyển mục tiêu góc cao.',
+    abilities: [
+      { title: 'Blast Pack', desc: 'Tăng độ cơ động trên không để vào site hoặc vượt chướng ngại.' },
+      { title: 'Showstopper', desc: 'Tung hỏa tiễn góc cao mô phỏng tình huống áp lực mạnh.' },
+    ],
+  },
+];
+
+const agentRoster = document.getElementById('agent-roster');
+const agentWatermark = document.getElementById('agent-watermark');
+const agentFullImg = document.getElementById('agent-full-img');
+const agentRole = document.getElementById('agent-role');
+const agentName = document.getElementById('agent-name');
+const agentSummary = document.getElementById('agent-summary');
+const agentAbilities = document.getElementById('agent-abilities');
+
+if (agentRoster && agentWatermark && agentFullImg && agentRole && agentName && agentSummary && agentAbilities) {
+  const pickButtons = [...agentRoster.querySelectorAll('.agent-pick')];
+
+  function selectAgent(id) {
+    const agent = AGENTS.find((item) => item.id === id) || AGENTS[0];
+    agentWatermark.textContent = agent.name.toUpperCase();
+    agentRole.textContent = agent.role;
+    agentName.textContent = agent.name;
+    agentSummary.textContent = agent.summary;
+
+    agentAbilities.innerHTML = agent.abilities
+      .map((ab) => `<div class="agent-ability"><strong>${ab.title}</strong><span>${ab.desc}</span></div>`)
+      .join('');
+
+    agentFullImg.classList.remove('is-switching');
+    void agentFullImg.offsetWidth;
+    agentFullImg.src = agent.img;
+    agentFullImg.alt = `Đặc vụ ${agent.name} trong Vaim`;
+    agentFullImg.classList.add('is-switching');
+
+    for (const btn of pickButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.agent === agent.id));
+    }
+  }
+
+  for (const btn of pickButtons) {
+    btn.addEventListener('click', () => selectAgent(btn.dataset.agent));
+  }
+
+  agentRoster.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const currentIdx = pickButtons.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    if (currentIdx === -1) return;
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const nextBtn = pickButtons[(currentIdx + step + pickButtons.length) % pickButtons.length];
+    selectAgent(nextBtn.dataset.agent);
+    nextBtn.focus();
   });
 }
