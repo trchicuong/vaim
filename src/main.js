@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/components.css';
+import { initSysCheck } from './sys-check.js';
 
 /* 1. Fallback Scroll Progress Indicator & Entry Reveals (only if native scroll-driven CSS is unsupported) */
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -313,16 +314,24 @@ if (lightbox && lbImg && lbCaption && lbCount) {
   });
 
   if (!('closedBy' in HTMLDialogElement.prototype)) {
-    lightbox.addEventListener('click', (event) => {
-      if (event.target !== lightbox) return;
-      const rect = lightbox.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!inside) closeTopLayer(lightbox);
-    });
+    const outside = (e, dialog) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      );
+    };
+    for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e, dialog);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e, dialog)) closeTopLayer(dialog);
+      });
+    }
   }
 
   lightbox.addEventListener('keydown', (event) => {
@@ -330,6 +339,8 @@ if (lightbox && lbImg && lbCaption && lbCount) {
     if (event.key === 'ArrowRight') showShot(currentIdx + 1);
   });
 }
+
+initSysCheck({ closeTopLayer });
 
 /* 8. Interactive VALORANT Agent Select Stage */
 const AGENTS = [

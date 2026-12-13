@@ -110,6 +110,10 @@
               </svg>
               <span>Tải Về Cho Windows</span>
             </a>
+            <button type="button" class="btn btn-portal-sub" data-open-syscheck>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="1"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Kiểm Tra Cấu Hình</span>
+            </button>
           </div>
 
           <div class="portal-sublinks">
@@ -133,7 +137,7 @@
 
       <div class="portal-foot">
         <div class="container portal-foot-inner">
-          <span class="portal-sys">Windows 10/11 | WebGL 2 | Delta Patch | Tự Sao Lưu</span>
+          <span class="portal-sys">Windows 10/11 | Chơi Offline | Tự Cập Nhật Nhanh | Tự Sao Lưu</span>
           <a class="portal-scroll-cue" href="#features">
             <span>Khám Phá Tính Năng</span>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -156,7 +160,7 @@
             <span>Hệ Thống Luyện Tập</span>
           </span>
           <h2 class="sec-title">119 Bài Tập, Studio 3D và Công Cụ VALORANT</h2>
-          <p class="sec-lead">Chuyển nhanh giữa 3 nhóm tính năng cốt lõi: bản đồ thực &amp; Match Lobby, trình dựng bài tập Studio 3D, hoặc tối ưu 128-tick &amp; Sens Tools.</p>
+          <p class="sec-lead">Chuyển nhanh giữa 3 nhóm tính năng cốt lõi: bản đồ thực &amp; Match Lobby, trình dựng bài tập Studio 3D, hoặc tối ưu độ mượt &amp; Sens Tools.</p>
         </div>
 
         <div class="hub-tabs reveal" role="tablist" aria-label="Nhóm tính năng chính của Vaim">
@@ -438,20 +442,20 @@
             <div>
               <div class="tech-list">
                 <article class="tech-item">
-                  <h3>1. Mô phỏng 128-tick Worker &amp; Đầu vào độ trễ thấp</h3>
-                  <p>Chạy mô phỏng 128-tick trên Web Worker độc lập (<code>OffscreenCanvas</code>) cùng nhập chuột độ trễ thấp (<code>SharedArrayBuffer</code>). Giữ nguyên Fullscreen khi nhấn <code>Esc</code> (bật/tắt bằng <code>F11</code>), tùy chọn tắt VSync và giới hạn FPS.</p>
+                  <h3>1. Phản hồi chuột nhanh &amp; Mượt mà như trong game</h3>
+                  <p>Mô phỏng nhịp bắn chuẩn 128-tick giúp thao tác chuột nhạy, ổn định và giảm độ trễ. Nhấn <code>Esc</code> để tạm dừng hoặc tiếp tục ngay mà không thoát toàn màn hình (chuyển toàn màn hình bằng <code>F11</code>), tùy chọn tắt VSync, giới hạn FPS và tự động tập lại ngay khi bị bot hạ gục.</p>
                 </article>
                 <article class="tech-item">
-                  <h3>2. Hiệu ứng mới, Gameplay &amp; Tối ưu máy yếu</h3>
-                  <p>Bổ sung hiệu ứng <strong>Máu (Blood)</strong> kiểu VALORANT và <strong>Bot ragdoll</strong>; tùy chọn <strong>Toggle crouch</strong>, <strong>Hiện bot kế tiếp xuyên tường</strong> và <strong>Hồi giáp khi hạ gục bot</strong>. Bật <strong>Map textures (Flat)</strong> và <strong>Map lamps (2 nearest)</strong> để tối ưu FPS cho máy cấu hình yếu.</p>
+                  <h3>2. Hiệu ứng thực tế &amp; Tối ưu cho máy cấu hình yếu</h3>
+                  <p>Tích hợp hiệu ứng trúng đạn, dáng ngã tự nhiên của bot cùng các tiện ích như nhấn/giữ để ngồi, hiện vị trí bot kế tiếp, hồi giáp sau mỗi mạng hạ gục và phím đổi nhanh vũ khí vừa dùng. Máy yếu có thể giảm chi tiết bề mặt và ánh sáng bản đồ để giữ khung hình ổn định.</p>
                 </article>
                 <article class="tech-item">
                   <h3>3. Tiếng Việt mặc định &amp; Nhập cài đặt từ VALORANT</h3>
-                  <p>Giao diện Tiếng Việt mặc định với hơn 4.460 chuỗi Việt hóa (hỗ trợ thêm English, 한국어, 日本語, 中文). Đọc trực tiếp cấu hình từ VALORANT để lấy độ nhạy, hệ số ADS/Scope, mã Crosshair và phím tắt, có xem trước và Hoàn tác.</p>
+                  <p>Giao diện Tiếng Việt hoàn chỉnh ngay khi mở với hơn 4.530 mục đã dịch (có thể chuyển sang Tiếng Anh, Hàn, Nhật hoặc Trung). Tự động lấy độ nhạy chuột, hệ số ngắm, mã Crosshair và phím tắt từ VALORANT trong vài giây, có xem trước và Hoàn tác.</p>
                 </article>
                 <article class="tech-item">
-                  <h3>4. Chạy 100% Offline, Tự sao lưu &amp; Delta Patch</h3>
-                  <p>Mọi kỷ lục, Playlists và bài tập Studio lưu cục bộ tại <code>%APPDATA%\Vaim</code> và tự sao lưu mỗi lần khởi động sang <code>%APPDATA%\Vaim-Backups</code>. Các lần nâng cấp sau hỗ trợ <strong>Delta patch</strong> chỉ tải các tệp thay đổi.</p>
+                  <h3>4. Chạy 100% Offline, Tự sao lưu &amp; Cập nhật nhanh</h3>
+                  <p>Toàn bộ kỷ lục, danh sách tập, bài tập tự tạo và cài đặt đều lưu an toàn trên máy và được tự động sao lưu mỗi lần mở ứng dụng. Khi có bản mới, ứng dụng tự cập nhật gọn nhẹ ngay bên trong mà không làm mất dữ liệu cá nhân.</p>
                 </article>
               </div>
 
@@ -508,7 +512,7 @@
             <span>Đặc Vụ &amp; Kho Vũ Khí</span>
           </span>
           <h2 class="sec-title">6 Đặc Vụ Chơi Được &amp; Kho Skin Mở Rộng</h2>
-          <p class="sec-lead">Nhấn <code>N</code> trong trận để đổi ngay giữa 6 đặc vụ với bộ kỹ năng sát thực tế, sử dụng thêm Warden và Bandit cùng hoạt ảnh ngắm ADS/Sniper zoom 2x và bộ skin Collection đa dạng.</p>
+          <p class="sec-lead">Nhấn <code>N</code> trong trận để đổi ngay giữa 6 đặc vụ với bộ kỹ năng sát thực tế, thay skin ngay trong menu tạm dừng mà không cần chơi lại vòng, sử dụng thêm Warden và Bandit cùng hoạt ảnh ngắm ADS/Sniper zoom 2x và bộ skin Collection đa dạng.</p>
         </div>
 
         <div class="agent-stage reveal">
@@ -601,7 +605,7 @@
             </button>
             <div class="shot-cap">
               <strong>Gaia White Vandal</strong>
-              <p>Cùng Evori, Prime, Singularity, Prelude.</p>
+              <p>Cùng Aemondir, Holo Meridian, Evori, Prime.</p>
             </div>
           </article>
 
@@ -615,7 +619,7 @@
             </button>
             <div class="shot-cap">
               <strong>BlastX Phantom</strong>
-              <p>Kèm Mystbloom, Oni, Recon, Helix.</p>
+              <p>Kèm Ayakashi, Mystbloom, Oni, Recon.</p>
             </div>
           </article>
 
@@ -629,7 +633,7 @@
             </button>
             <div class="shot-cap">
               <strong>Karambit &amp; Kunai</strong>
-              <p>Hỗ trợ Inspect và hit sound.</p>
+              <p>Gồm Reaver, Prime, Kogitsune, Holoflare.</p>
             </div>
           </article>
         </div>
@@ -637,20 +641,20 @@
         <div class="collection-panel reveal">
           <div class="collection-head">
             <h3>Kho Vũ Khí &amp; Collection Mở Rộng</h3>
-            <span>Bổ sung vũ khí Warden và Bandit cùng loạt skin Vandal, Phantom, Súng phụ và Cận chiến</span>
+            <span>Đổi skin ngay giữa trận trong menu tạm dừng — hỗ trợ thêm Warden, Bandit cùng hàng loạt skin Vandal, Phantom và Cận chiến</span>
           </div>
           <div class="collection-grid">
             <div class="collection-group">
               <h4>Vandal Collection</h4>
-              <p class="collection-list"><strong>Evori Dreamwings Vandal</strong>, <strong>Prime Vandal</strong>, <strong>Singularity Vandal</strong>, <strong>Prelude to Chaos Vandal</strong>, <strong>Solarstride Vandal</strong>, <strong>VCT 2025 Vandal</strong>, RGX Vandal, Gaia Vandal, Champions Vandal, Kuronami Vandal.</p>
+              <p class="collection-list"><strong>Aemondir Vandal</strong>, <strong>Holo Meridian</strong>, <strong>Black Market Vandal</strong>, <strong>Evori Dreamwings Vandal</strong>, <strong>Prime Vandal</strong>, <strong>Singularity Vandal</strong>, <strong>Prelude to Chaos Vandal</strong>, <strong>Solarstride Vandal</strong>, <strong>VCT 2025 Vandal</strong>, RGX Vandal, Gaia Vandal, Champions Vandal, Kuronami Vandal.</p>
             </div>
             <div class="collection-group">
               <h4>Phantom Collection</h4>
-              <p class="collection-list"><strong>Mystbloom Phantom</strong>, <strong>Oni Phantom</strong>, BlastX Phantom, Recon Phantom, Helix Phantom cùng nhiều biến thể màu sắc.</p>
+              <p class="collection-list"><strong>Ayakashi Phantom</strong>, <strong>Mystbloom Phantom</strong>, <strong>Oni Phantom</strong>, BlastX Phantom, Recon Phantom, Helix Phantom cùng nhiều biến thể màu sắc.</p>
             </div>
             <div class="collection-group">
               <h4>Vũ Khí Mới, Súng Phụ &amp; Cận Chiến</h4>
-              <p class="collection-list"><strong>Warden</strong>, <strong>Bandit</strong>, <strong>Kuronami Sheriff</strong>, <strong>Phaseguard Ghost</strong>, <strong>VCT 2025 Karambit</strong>, <strong>Kuronami Naru-Kami</strong>, <strong>Prime Kunai</strong>, <strong>Phaseguard Splitter</strong>, Damascus Steel Karambit.</p>
+              <p class="collection-list"><strong>Reaver Karambit</strong>, <strong>Prime Karambit</strong>, <strong>Kogitsune</strong>, <strong>Holoflare</strong>, <strong>Warden</strong>, <strong>Bandit</strong>, <strong>Kuronami Sheriff</strong>, <strong>Phaseguard Ghost</strong>, <strong>VCT 2025 Karambit</strong>, <strong>Kuronami Naru-Kami</strong>, <strong>Prime Kunai</strong>, <strong>Phaseguard Splitter</strong>, Damascus Steel Karambit.</p>
             </div>
           </div>
         </div>
@@ -674,7 +678,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Vaim yêu cầu Windows 10 hoặc Windows 11 cùng GPU hỗ trợ WebGL 2. Toàn bộ 119 bài tập, 12 bản đồ VALORANT, 3 đấu trường Aim Rush / Aim Reflex, Trường bắn (Range), 6 đặc vụ, bộ skin và Studio hoạt động 100% Offline không cần kết nối mạng hay đăng nhập tài khoản. Máy cấu hình yếu có thể bật thêm <strong>Map textures (Flat)</strong> và <strong>Map lamps (2 nearest)</strong> để giữ FPS ổn định.
+              Vaim yêu cầu Windows 10 hoặc Windows 11 cùng card đồ họa hỗ trợ 3D (WebGL 2). Toàn bộ 119 bài tập, 12 bản đồ VALORANT, 3 đấu trường Aim Rush / Aim Reflex, Trường bắn (Range), 6 đặc vụ, bộ skin và Studio hoạt động 100% Offline không cần kết nối mạng hay đăng nhập tài khoản. Máy cấu hình yếu có thể giảm chi tiết bề mặt và ánh sáng bản đồ trong phần cài đặt hình ảnh để giữ FPS ổn định.
             </div>
           </details>
 
@@ -684,7 +688,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Có. Giao diện mặc định là Tiếng Việt với hơn 4.460 chuỗi Việt hóa, nhưng bạn có thể chuyển sang English, 한국어, 日本語 hoặc 中文 bất kỳ lúc nào tại <strong>Cài đặt &gt; Ngôn ngữ</strong>.
+              Có. Giao diện mặc định là Tiếng Việt với hơn 4.530 mục Tiếng Việt, nhưng bạn có thể chuyển sang English, 한국어, 日本語 hoặc 中文 bất kỳ lúc nào tại <strong>Cài đặt &gt; Ngôn ngữ</strong>.
             </div>
           </details>
 
@@ -694,7 +698,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Để đảm bảo hoạt động 100% Offline, Community Workshop và đăng nhập Discord trong app đang được tắt. Bạn có thể gom các bài tập thành <strong>Playlists</strong> và xuất hoặc nhập mã playlist offline (<code>PL1...</code>) để chia sẻ với bạn bè. Khi nâng cấp ứng dụng, Vaim hỗ trợ cập nhật qua <strong>Delta patch</strong> chỉ tải các tệp thay đổi.
+              Để đảm bảo hoạt động 100% Offline, Community Workshop và đăng nhập Discord trong app đang được tắt. Bạn có thể gom các bài tập thành <strong>Playlists</strong> và xuất hoặc nhập mã playlist offline (<code>PL1...</code>) để chia sẻ với bạn bè. Khi có bản mới, Vaim hỗ trợ tự cập nhật nhanh ngay trong ứng dụng, chỉ tải phần thay đổi và giữ nguyên toàn bộ cài đặt cùng dữ liệu luyện tập của bạn.
             </div>
           </details>
 
@@ -714,7 +718,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Toàn bộ dữ liệu được lưu tại <code>%APPDATA%\Vaim</code> và được tự động sao lưu mỗi lần khởi động sang <code>%APPDATA%\Vaim-Backups</code> (giữ tối đa 10 bản gần nhất, có thể tạo thêm hoặc xuất/nhập thủ công ở mục <strong>Sao lưu (Backups)</strong> trên thanh công cụ).
+              Toàn bộ cài đặt, kỷ lục, danh sách tập, bài tập và lượt chạy Studio được lưu tại <code>%APPDATA%\Vaim</code> và được tự động sao lưu mỗi lần khởi động sang <code>%APPDATA%\Vaim-Backups</code> (giữ tối đa 10 bản gần nhất, có thể tạo thêm hoặc xuất/nhập thủ công ở mục <strong>Sao lưu (Backups)</strong> trên thanh công cụ).
             </div>
           </details>
 
@@ -751,6 +755,9 @@
             <a class="btn btn-ghost" href="https://github.com/trchicuong/vaim" target="_blank" rel="noopener noreferrer">
               <span>GitHub Repo</span>
             </a>
+            <button type="button" class="btn btn-ghost" data-open-syscheck>
+              <span>Kiểm Tra Cấu Hình</span>
+            </button>
           </div>
         </div>
       </div>
@@ -800,6 +807,109 @@
     </div>
     <div class="lightbox-stage">
       <img id="lightbox-img" src="./images/hero-sunset.png" alt="">
+    </div>
+  </dialog>
+
+  <dialog id="sys-check-dialog" class="lightbox syscheck-dialog" closedby="any" aria-labelledby="sys-check-title">
+    <div class="lightbox-bar">
+      <h2 class="lightbox-caption" id="sys-check-title">Kiểm Tra Cấu Hình Máy</h2>
+      <div class="lightbox-controls">
+        <button type="button" class="lightbox-btn lightbox-btn-close" id="syscheck-close" autofocus aria-label="Đóng kiểm tra cấu hình">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Đóng</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="syscheck-body">
+      <div class="syscheck-tabs" role="tablist" aria-label="Cách kiểm tra cấu hình">
+        <button type="button" class="syscheck-tab" role="tab" id="tab-syscheck-auto" data-syscheck-tab="auto" aria-controls="panel-syscheck-auto" aria-selected="true">Máy đang dùng</button>
+        <button type="button" class="syscheck-tab" role="tab" id="tab-syscheck-manual" data-syscheck-tab="manual" aria-controls="panel-syscheck-manual" aria-selected="false">Chọn máy ở nhà</button>
+      </div>
+
+      <div id="panel-syscheck-auto" class="syscheck-panel" data-syscheck-panel="auto" role="tabpanel" aria-labelledby="tab-syscheck-auto">
+        <div id="syscheck-verdict" class="syscheck-verdict" data-level="unknown" aria-live="polite">
+          <span id="syscheck-badge" class="syscheck-badge">Đang kiểm tra...</span>
+          <h3 id="syscheck-verdict-title">Đang đọc thông tin thiết bị</h3>
+          <p id="syscheck-verdict-desc"></p>
+        </div>
+
+        <div class="syscheck-grid">
+          <div class="syscheck-stat">
+            <small>Hệ điều hành</small>
+            <strong id="sc-os">—</strong>
+          </div>
+          <div class="syscheck-stat">
+            <small>Đồ họa 3D</small>
+            <strong id="sc-webgl">—</strong>
+          </div>
+          <div class="syscheck-stat">
+            <small>Card đồ họa</small>
+            <strong id="sc-gpu">—</strong>
+          </div>
+          <div class="syscheck-stat">
+            <small>CPU &amp; RAM (ước lượng)</small>
+            <strong id="sc-cpuram">—</strong>
+          </div>
+        </div>
+
+        <div id="syscheck-bench" class="syscheck-bench">
+          <div class="syscheck-bench-head">
+            <div>
+              <strong>Đo độ mượt 3D thực tế (~3 giây)</strong>
+              <p id="syscheck-bench-status">Chưa đo — bấm nút bên cạnh để chạy thử cảnh 3D nhẹ trong 3 giây.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="syscheck-bench-btn">Đo Thử Độ Mượt 3D</button>
+          </div>
+          <div class="syscheck-bar" aria-hidden="true">
+            <div id="syscheck-bench-fill" class="syscheck-bar-fill"></div>
+          </div>
+          <canvas id="syscheck-canvas" class="syscheck-canvas" width="640" height="360" hidden></canvas>
+          <p id="syscheck-dual-note" class="syscheck-note" hidden>Lưu ý cho Laptop có 2 card đồ họa: một số trình duyệt mặc định dùng card tiết kiệm điện để đo nên điểm có thể thấp hơn khi chạy ứng dụng Vaim bằng card rời.</p>
+        </div>
+
+        <div class="syscheck-tips-box">
+          <h4>Gợi ý cài đặt và lưu ý trước khi tải</h4>
+          <ul id="syscheck-tips" class="syscheck-tips"></ul>
+        </div>
+
+        <div class="syscheck-foot">
+          <button type="button" class="btn btn-sm btn-primary" id="syscheck-rerun">Kiểm Tra Lại</button>
+        </div>
+      </div>
+
+      <div id="panel-syscheck-manual" class="syscheck-panel" data-syscheck-panel="manual" role="tabpanel" aria-labelledby="tab-syscheck-manual" hidden>
+        <p class="syscheck-manual-lead">Nếu bạn đang xem bằng điện thoại, máy Mac hoặc muốn kiểm tra nhanh giúp bạn bè, hãy chọn nhóm máy tính Windows bên dưới:</p>
+        <div class="syscheck-presets" role="group" aria-label="Chọn nhóm cấu hình máy tính">
+          <button type="button" class="syscheck-preset" data-syscheck-preset="gaming" aria-pressed="true">
+            <strong>PC / Laptop Gaming</strong>
+            <span>Có card đồ họa rời (GTX, RTX, RX...)</span>
+          </button>
+          <button type="button" class="syscheck-preset" data-syscheck-preset="office-new" aria-pressed="false">
+            <strong>Laptop văn phòng đời mới</strong>
+            <span>Core i5/i7, Ryzen 5/7 có đồ họa tích hợp mới</span>
+          </button>
+          <button type="button" class="syscheck-preset" data-syscheck-preset="office-old" aria-pressed="false">
+            <strong>Máy văn phòng cũ</strong>
+            <span>Không card rời, cấu hình cơ bản</span>
+          </button>
+          <button type="button" class="syscheck-preset" data-syscheck-preset="unsure" aria-pressed="false">
+            <strong>Chưa rõ cấu hình</strong>
+            <span>Không chắc máy mình dùng chip/card gì</span>
+          </button>
+        </div>
+
+        <div id="syscheck-manual-verdict" class="syscheck-verdict" data-level="great" aria-live="polite">
+          <span id="syscheck-manual-badge" class="syscheck-badge">Chạy Rất Mượt</span>
+          <h3 id="syscheck-manual-title"></h3>
+          <p id="syscheck-manual-desc"></p>
+        </div>
+
+        <div class="syscheck-tips-box">
+          <h4>Hướng dẫn tối ưu khuyến nghị</h4>
+          <ul id="syscheck-manual-tips" class="syscheck-tips"></ul>
+        </div>
+      </div>
     </div>
   </dialog>
 
