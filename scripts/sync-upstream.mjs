@@ -95,9 +95,14 @@ const PROTECTED_MATCHERS = CONFIG.protectedPaths.map(patternToRegex);
 const SCOPE_MATCHERS = Object.fromEntries(
   Object.entries(CONFIG.scopes).map(([name, pats]) => [name, pats.map(patternToRegex)])
 );
+const IGNORED_MATCHERS = (CONFIG.ignoredUpstreamPaths || []).map(patternToRegex);
 
 function isProtected(relPath) {
   return PROTECTED_MATCHERS.some((re) => re.test(relPath));
+}
+
+function isIgnoredUpstream(relPath) {
+  return IGNORED_MATCHERS.some((re) => re.test(relPath));
 }
 
 function scopeOf(relPath) {
@@ -176,7 +181,7 @@ const localTree = readTree("HEAD");
 const upstreamTree = readTree(UPSTREAM_REF);
 
 const buckets = new Map();
-for (const key of [...ALL_SCOPES, "other", "protected-skipped", "removed-upstream"]) {
+for (const key of [...ALL_SCOPES, "other", "protected-skipped", "ignored-skipped", "removed-upstream"]) {
   buckets.set(key, []);
 }
 
@@ -188,12 +193,16 @@ for (const [relPath, oid] of upstreamTree.entries()) {
     buckets.get("protected-skipped").push({ kind, relPath, oid });
     continue;
   }
+  if (isIgnoredUpstream(relPath)) {
+    buckets.get("ignored-skipped").push({ kind, relPath, oid });
+    continue;
+  }
   const scope = scopeOf(relPath);
   buckets.get(scope).push({ kind, relPath, oid });
 }
 
 for (const [relPath] of localTree.entries()) {
-  if (upstreamTree.has(relPath) || isProtected(relPath)) continue;
+  if (upstreamTree.has(relPath) || isProtected(relPath) || isIgnoredUpstream(relPath)) continue;
   const scope = scopeOf(relPath);
   if (SELECTED_SCOPES.includes(scope)) {
     buckets.get("removed-upstream").push({ kind: "D", relPath, scope });
@@ -203,7 +212,13 @@ for (const [relPath] of localTree.entries()) {
 console.log(`\nDiff summary against HEAD (selected scopes: ${SELECTED_SCOPES.join(", ")}):`);
 for (const [key, list] of buckets.entries()) {
   if (!list.length) continue;
-  const tag = SELECTED_SCOPES.includes(key) ? "sync" : key === "protected-skipped" ? "protected" : "skip";
+  const tag = SELECTED_SCOPES.includes(key)
+    ? "sync"
+    : key === "protected-skipped"
+      ? "protected"
+      : key === "ignored-skipped"
+        ? "ignored"
+        : "skip";
   console.log(`  - ${key} [${tag}]: ${list.length} file(s)`);
   for (const item of list.slice(0, 12)) {
     console.log(`      ${item.kind} ${item.relPath}`);
@@ -211,6 +226,20 @@ for (const [key, list] of buckets.entries()) {
   if (list.length > 12) {
     console.log(`      ... and ${list.length - 12} more`);
   }
+}
+
+const unmappedAppFiles = buckets
+  .get("other")
+  .filter((item) => item.relPath.startsWith("app/") && !isIgnoredUpstream(item.relPath));
+
+if (unmappedAppFiles.length > 0) {
+  console.warn(`\n[WARNING] ${unmappedAppFiles.length} unmapped file(s) under app/ were skipped by scopes:`);
+  for (const item of unmappedAppFiles) {
+    console.warn(`  ! ${item.kind} ${item.relPath}`);
+  }
+  console.warn(
+    "  Review these files: add runtime modules to scopes or intentionally skipped files to ignoredUpstreamPaths in scripts/upstream-sync.config.json."
+  );
 }
 
 const toSync = SELECTED_SCOPES.flatMap((scope) => buckets.get(scope));
@@ -284,5 +313,9 @@ execFileSync(process.execPath, ["scripts/verify-vaim.mjs"], {
   cwd: ROOT,
   stdio: "inherit",
 });
+
+if (unmappedAppFiles.length > 0) {
+  console.warn(`\n[WARNING] Remember to review ${unmappedAppFiles.length} unmapped file(s) under app/ listed above.`);
+}
 
 console.log("\nUpstream sync complete. Review changes with `git status` / `git diff` and test with `npm start` inside app/.");

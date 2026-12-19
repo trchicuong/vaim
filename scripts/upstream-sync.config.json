@@ -17,7 +17,9 @@
     "installerName": "Vaim-Setup.exe",
     "portableName": "Vaim.exe",
     "exeName": "vaim.exe",
-    "footerText": "Vaim · Local training"
+    "footerText": "Vaim · Local training",
+    "workshopApiOnline": "https://vaim-workshop.trchicuong.workers.dev",
+    "discordClientId": "1583558192426655889"
   },
   "protectedPaths": [
     "README.md",
@@ -60,30 +62,36 @@
     "scripts/build-update-pack.mjs",
     "scripts/test-release-updates.cjs"
   ],
+  "ignoredUpstreamPaths": [
+    "app/i18n/ru.json",
+    "app/i18n/pt-BR.json",
+    "app/package-lock.json",
+    "app/test-maps.mjs",
+    "app/game-files.js",
+    "app/game-files-preload.js",
+    "app/custom-skins.js",
+    "app/skin-files.js",
+    "app/skin-github.js",
+    "app/skin-progress.js",
+    "app/skin-progress-preload.cjs",
+    "app/skin-updates.js",
+    "app/auto-equip-setting.js",
+    "app/native-round.js",
+    "app/native-round-ui.js",
+    "app/native-video-setting.js"
+  ],
   "scopes": {
-    "assets": [
-      "app/site/",
-      "base/",
-      "site_meta.json"
-    ],
-    "scenarios": [
-      "scenarios/"
-    ],
-    "studio": [
-      "app/studio/"
-    ],
+    "assets": ["app/site/", "base/", "site_meta.json"],
+    "scenarios": ["scenarios/"],
+    "studio": ["app/studio/"],
     "i18n": [
+      "app/i18n/css-content.cjs",
       "app/i18n/runtime.js",
       "app/i18n/ko.json",
       "app/i18n/ja.json",
       "app/i18n/zh.json"
     ],
-    "app": [
-      "app/package.json",
-      "app/*.js",
-      "app/*.cjs",
-      "app/*.css"
-    ],
+    "app": ["app/package.json", "app/*.js", "app/*.cjs", "app/*.css"],
     "scripts": [
       "scripts/build-scenarios.mjs",
       "scripts/test-release-updates.cjs",

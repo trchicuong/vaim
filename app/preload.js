@@ -13,6 +13,9 @@ try {
     const aidsOff = { headLines: false, killOrder: false, aimLine: false, minimapBots: false };
     localStorage.setItem("al-aim-aids-v1", JSON.stringify({ easy: aidsOff, other: aidsOff }));
     localStorage.setItem("al-preaim-assist-v1", JSON.stringify({ line: false, easyLine: false, spots: false }));
+    // tester-settings-v1: a tester zip's own video settings (main.js "aim:tester-settings").
+    const seed = ipcRenderer.sendSync("aim:tester-settings");
+    if (seed) for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
   }
   // skin-defaults-v1 (14 Nov 2026): once per player, new AND updating (e.g. from 1.3.0): Kuronami melee,
   // Champions 2021 Vandal, Recon Phantom (red), Arcane Sheriff. The flag stops it running again, so a skin the
@@ -27,6 +30,7 @@ try {
   }
 } catch (error) { console.warn("New player defaults:", error); }
 
+const dialogLocale = () => document.documentElement.lang === "ru" ? "ru" : "en";
 const shellInfo = ipcRenderer.sendSync("aim:shell:info");
 
 contextBridge.exposeInMainWorld("__aimDesktop", {
@@ -34,7 +38,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
   updates: {
     state: () => ipcRenderer.invoke("aim:updates:state"),
     check: () => ipcRenderer.invoke("aim:updates:check"),
-    directory: () => ipcRenderer.invoke("aim:updates:directory"),
+    directory: () => ipcRenderer.invoke("aim:updates:directory", dialogLocale()),
     install: () => ipcRenderer.invoke("aim:updates:install"),
     cancel: () => ipcRenderer.invoke("aim:updates:cancel"),
     releases: () => ipcRenderer.invoke("aim:updates:releases"),
@@ -45,7 +49,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     },
   },
   valorant: {
-    choose: () => ipcRenderer.invoke("aim:valorant:choose"),
+    choose: () => ipcRenderer.invoke("aim:valorant:choose", dialogLocale()),
     setVsync: on => ipcRenderer.invoke("aim:valorant:vsync", on),
   },
   fullscreen: () => ipcRenderer.send("aim:fullscreen"),
@@ -56,8 +60,8 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     list: () => ipcRenderer.invoke("aim:backups:list"),
     create: () => ipcRenderer.invoke("aim:backups:create"),
     restore: (id) => ipcRenderer.invoke("aim:backups:restore", id),
-    exportTo: (id) => ipcRenderer.invoke("aim:backups:export", id),
-    importFrom: () => ipcRenderer.invoke("aim:backups:import"),
+    exportTo: (id) => ipcRenderer.invoke("aim:backups:export", id, dialogLocale()),
+    importFrom: () => ipcRenderer.invoke("aim:backups:import", dialogLocale()),
     openFolder: () => ipcRenderer.invoke("aim:backups:open"),
   },
   // Studio drills, also listed in VALORANT Training (studio-store.js).
@@ -80,7 +84,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     removeBot: (id) => ipcRenderer.invoke("aim:studio:removeBot", id),
   },
   hitSound: {
-    pick: () => ipcRenderer.invoke("aim:hitsound:pick"),
+    pick: () => ipcRenderer.invoke("aim:hitsound:pick", dialogLocale()),
     read: () => ipcRenderer.invoke("aim:hitsound:read"),
   },
   ...(shellInfo.workshopEnabled ? {
@@ -91,11 +95,20 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     avatar: () => ipcRenderer.invoke("aim:workshop:avatar"),
     like: (code, on) => ipcRenderer.invoke("aim:workshop:like", code, on),
     likeState: (code) => ipcRenderer.invoke("aim:workshop:likeState", code),
-    scores: (code) => ipcRenderer.invoke("aim:workshop:scores", code),
+    boards: () => ipcRenderer.invoke("aim:workshop:boards"),
+    rankedCodes: () => ipcRenderer.invoke("aim:workshop:rankedCodes"), // unrank-fix-v1
+    scores: (code, options) => ipcRenderer.invoke("aim:workshop:scores", code, options),
     refresh: () => ipcRenderer.invoke("aim:workshop:refresh"),
-    submitScore: (code, round) => ipcRenderer.invoke("aim:workshop:submitScore", code, round),
+    setPerk: (perk) => ipcRenderer.invoke("aim:workshop:setPerk", perk),
+    setTitle: (title) => ipcRenderer.invoke("aim:workshop:setTitle", title),
+    submitScore: (code, round, played) => ipcRenderer.invoke("aim:workshop:submitScore", code, round, played),
+    watchRun: (code, place, name) => ipcRenderer.invoke("aim:workshop:watchRun", code, place, name), // run-replay-v1
     setCover: (code, image, type) => ipcRenderer.invoke("aim:workshop:cover", code, image, type),
     publish: (code, form) => ipcRenderer.invoke("aim:workshop:publish", code, form ?? null),
+    coachRank: (code, on) => ipcRenderer.invoke("aim:workshop:coachRank", code, on), // coach-tools-v1
+    mine: () => ipcRenderer.invoke("aim:workshop:mine"),
+    update: (code, target, form) => ipcRenderer.invoke("aim:workshop:update", code, target, form ?? null),
+    editInStudio: (code) => ipcRenderer.invoke("aim:workshop:editInStudio", code), // studio-source-v1
     own: (code, action, value) => ipcRenderer.invoke("aim:workshop:own", code, action, value ?? null),
     pending: () => ipcRenderer.invoke("aim:workshop:pending"),
     moderate: (code, action) => ipcRenderer.invoke("aim:workshop:moderate", code, action),
@@ -104,6 +117,8 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     setSettings: (value) => ipcRenderer.invoke("aim:workshop:setSettings", value),
     banned: () => ipcRenderer.invoke("aim:workshop:banned"),
     unban: (accountId) => ipcRenderer.invoke("aim:workshop:unban", accountId),
+    boardRemove: (accountId) => ipcRenderer.invoke("aim:workshop:boardRemove", accountId), // board-remove-v1
+    boardShadow: (accountId) => ipcRenderer.invoke("aim:workshop:boardShadow", accountId), // board-shadow-v1
     preview: (code) => ipcRenderer.invoke("aim:workshop:preview", code),
     download: (code, on) => ipcRenderer.invoke("aim:workshop:download", code, on), // workshop-download-v1
     sharePlaylist: (pl) => ipcRenderer.invoke("aim:playlist:share", pl), // playlist-share-v1
@@ -132,6 +147,16 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     }),
   },
   restart: () => ipcRenderer.send("aim:shell:restart"),
+  // discord-status-v1: Settings > General > Discord status (discord-status-setting.js)
+  // display-mode-v1: 0 Fullscreen, 1 Windowed fullscreen, 2 Windowed (main.js).
+  display: {
+    get: () => ipcRenderer.sendSync("aim:display:get"),
+    set: (mode) => ipcRenderer.send("aim:display:set", Number(mode)),
+  },
+  discord: {
+    get: () => ipcRenderer.sendSync("aim:discord:get"),
+    set: on => ipcRenderer.send("aim:discord:set", on === true),
+  },
 });
 
 webFrame.executeJavaScript(`(() => {

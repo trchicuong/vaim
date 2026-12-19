@@ -62,6 +62,7 @@ function transformPackageJson(unix) {
   pkg.description = "Vaim — VALORANT aim trainer with real maps, recoil and movement accuracy";
 
   pkg.scripts = pkg.scripts || {};
+  pkg.scripts.prebuild = "node ../scripts/build-scenarios.mjs";
   pkg.scripts["build:pack"] = "node ../scripts/build-update-pack.mjs";
   pkg.scripts.verify = "node ../scripts/verify-vaim.mjs";
   pkg.scripts.overlay = "node ../scripts/apply-vaim-overlay.mjs";
@@ -71,6 +72,18 @@ function transformPackageJson(unix) {
   pkg.build = pkg.build || {};
   pkg.build.appId = VAIM.appId;
   pkg.build.productName = VAIM.name;
+  if (Array.isArray(pkg.build.files)) {
+    pkg.build.files = pkg.build.files.filter((f) => f !== "content-list.json");
+  }
+  pkg.build.extraResources = [
+    { from: "../base", to: "base" },
+    { from: "../site_meta.json", to: "site_meta.json" },
+    {
+      from: "site",
+      to: "site",
+      filter: ["**/*", "!**/source.json"],
+    },
+  ];
   pkg.build.portable = { ...(pkg.build.portable || {}), artifactName: VAIM.portableName };
   pkg.build.nsis = {
     ...(pkg.build.nsis || {}),
@@ -91,15 +104,27 @@ function transformMainJs(unix) {
     .replace(/app\.setPath\("userData",\s*path\.join\(app\.getPath\("appData"\),\s*"[^"]+"\)\)/g,
       `app.setPath("userData", path.join(app.getPath("appData"), "${VAIM.userDataDir}"))`);
 
+  const workshopApiOnline = String(VAIM.workshopApiOnline || "").trim().replace(/\/$/, "");
+  const discordClientId = String(VAIM.discordClientId || "").trim();
+  const workshopConfigured = Boolean(workshopApiOnline && discordClientId);
+  const workshopEnabledExpr = workshopConfigured
+    ? 'process.env.AIM_COMMUNITY_WORKSHOP !== "0"'
+    : 'process.env.AIM_COMMUNITY_WORKSHOP === "1"';
+
+  const workshopHideCss = 'const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED ? "" : `\n  html[data-aim-local]:not(#es) body .hall-topnav .hall-tab[data-action="tab-pw"],\n  html[data-aim-local]:not(#es) body .es-account-slot,\n  .hall-topnav .hall-tab[data-action="tab-pw"],\n  .es-account-slot { display: none !important; }\n`;';
   if (!out.includes("const COMMUNITY_WORKSHOP_ENABLED")) {
     out = out.replace(
       /(\n)(const HIDE_CSS = `)/,
-      '$1const COMMUNITY_WORKSHOP_ENABLED = process.env.AIM_COMMUNITY_WORKSHOP === "1";\nconst WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED ? "" : `\n  .hall-topnav .hall-tab[data-action="tab-pw"],\n  .es-account-slot { display: none !important; }\n`;\n$2'
+      `$1const COMMUNITY_WORKSHOP_ENABLED = ${workshopEnabledExpr};\n${workshopHideCss}\n$2`
     );
   } else {
     out = out.replace(
       /const COMMUNITY_WORKSHOP_ENABLED\s*=.*;/,
-      'const COMMUNITY_WORKSHOP_ENABLED = process.env.AIM_COMMUNITY_WORKSHOP === "1";'
+      `const COMMUNITY_WORKSHOP_ENABLED = ${workshopEnabledExpr};`
+    );
+    out = out.replace(
+      /const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED \? "" : `[\s\S]*?`;/,
+      workshopHideCss
     );
   }
   if (!out.includes("${WORKSHOP_HIDE_CSS}")) {
@@ -111,12 +136,17 @@ function transformMainJs(unix) {
   if (!/\.\.\.\(COMMUNITY_WORKSHOP_ENABLED \? \[/.test(out)) {
     out = out.replace(
       /(\n)(  \["COMMUNITY WORKSHOP", COMMUNITY_WORKSHOP_JS\],\n  \["WORKSHOP LAYOUT", WORKSHOP_LAYOUT_JS\],\n  \["WORKSHOP 3D COVERS", WORKSHOP_3D_JS\],)/,
-      '$1  ...(COMMUNITY_WORKSHOP_ENABLED ? [\n    ["COMMUNITY WORKSHOP", COMMUNITY_WORKSHOP_JS],\n    ["WORKSHOP LAYOUT", WORKSHOP_LAYOUT_JS],\n    ["WORKSHOP 3D COVERS", WORKSHOP_3D_JS],\n  ] : []),'
+      '$1  ...(COMMUNITY_WORKSHOP_ENABLED ? [\n    ["COMMUNITY WORKSHOP", COMMUNITY_WORKSHOP_JS],\n    ["WORKSHOP LAYOUT", WORKSHOP_LAYOUT_JS],\n    ["WORKSHOP 3D COVERS", WORKSHOP_3D_JS],\n    ["LEADERBOARDS", LEADERBOARDS_JS],\n  ] : []),'
     );
   }
+  out = out.replace(/\n  \["LEADERBOARDS", LEADERBOARDS_JS\],(?=\n  \["TARGET WORKSHOP")/, "");
+  out = out.replace(
+    /(\.\.\.\(COMMUNITY_WORKSHOP_ENABLED \? \[[\s\S]*?    \["WORKSHOP 3D COVERS", WORKSHOP_3D_JS\],\n)(?!    \["LEADERBOARDS")/,
+    '$1    ["LEADERBOARDS", LEADERBOARDS_JS],\n'
+  );
   out = out.replace(
     /const WORKSHOP_API_ONLINE\s*=\s*"[^"]*";/,
-    'const WORKSHOP_API_ONLINE = "";'
+    `const WORKSHOP_API_ONLINE = ${JSON.stringify(workshopApiOnline)};`
   );
   out = out.replace(
     /const WORKSHOP_API_BASE = \(process\.env\.AIM_COMMUNITY_WORKSHOP === "1"(\n\s*\? [\s\S]*?: "")\)\)?;/,
@@ -129,8 +159,43 @@ function transformMainJs(unix) {
     );
   }
   out = out.replace(
-    /const DISCORD_CLIENT_ID\s*=\s*"[^"]*";/,
-    'const DISCORD_CLIENT_ID = process.env.AIM_DISCORD_CLIENT_ID || "";'
+    /const WORKSHOP_API_BASE = \(COMMUNITY_WORKSHOP_ENABLED\n\s*\? \(process\.env\.AIM_WORKSHOP_API \|\| WORKSHOP_API_ONLINE\)\.replace\(\/\\\/\$\/, ""\)\n\s*: ""\);/,
+    'const WORKSHOP_API_BASE = (COMMUNITY_WORKSHOP_ENABLED\n  ? (process.env.AIM_WORKSHOP_API ||\n  (app.isPackaged ? WORKSHOP_API_ONLINE : (WORKSHOP_API_ONLINE || "http://127.0.0.1:8138"))).replace(/\\/$/, "")\n  : "");'
+  );
+  // Bump local dev Workshop read timeout from 650 ms to 2500 ms so local Miniflare/D1 cold starts don't time out.
+  out = out.replace(
+    /const WORKSHOP_READ_TIMEOUT = \/\^http:\\\/\\\/\(\?:127\\\.0\\\.0\\\.1\|localhost\)\(\?:\:\|\\\/\|\$\)\/i\.test\(WORKSHOP_API_BASE\) \? 650 : 5000;/,
+    'const WORKSHOP_READ_TIMEOUT = /^http:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::|\\/|$)/i.test(WORKSHOP_API_BASE) ? 2500 : 5000;'
+  );
+  // Strip unused Native C++ / Thin-Installer / D3D11 CustomSkins hooks (not shipped in WebGL2 standalone build).
+  out = out
+    .replace(/^const NATIVE_VIDEO_SETTING_JS = [^\n]*\n/m, "")
+    .replace(/^const AUTO_EQUIP_SETTING_JS = [^\n]*\n/m, "")
+    .replace(/^const NATIVE_ROUND_UI_JS = [^\n]*\n/m, "")
+    .replace(/^let customSkinCatalog;\n/m, "")
+    .replace(/^  \["NATIVE ROUND", NATIVE_ROUND_UI_JS\],\n/m, "")
+    .replace(/^  \["NATIVE VIDEO SETTING", NATIVE_VIDEO_SETTING_JS\],\n/m, "")
+    .replace(/^  \["AUTO EQUIP SETTING", AUTO_EQUIP_SETTING_JS\],\n/m, "")
+    .replace(/\/\/ Collection runs in the lobby window\.[\s\S]*?function prepareLobbyScripts\(catalog\) \{[\s\S]*?\n\}\n/,
+      'const UI_SCRIPT_BATCH = [["NATIVE SKIN CATALOG", "window.__aimFolderSkins = [];"], ...UI_SCRIPTS].map(([name, source]) => uiScriptRun(name, source)).join("\\n");\nconst BROWSER_BODY = `<script>${noCloseTag(STARTUP_SCREEN_RUN, "script")}</script><script>${noCloseTag(UI_SCRIPT_BATCH, "script")}</script>`;\n')
+    .replace(/let UI_SCRIPT_BATCH, BROWSER_BODY;\n/, "")
+    .replace(/  const thumbnail = customSkinCatalog\.thumbnail\(urlPath\);\n  if \(thumbnail\) return thumbnail;\n/, "")
+    .replace(/  \/\/ game-files-v1:[\s\S]*?  if \(app\.isPackaged\) \{[\s\S]*?  \}\n/, "")
+    .replace(/  const skinProgress = require\("\.\/skin-progress\.js"\)\.create\(BrowserWindow\);[\s\S]*?  \}\n/, "")
+    .replace(/^  registerSkinLibrary\(\);\n/m, "")
+    .replace(/^  skinProgress\.close\(\);\n/m, "")
+    .replace(/^  gameFilesWindow\.close\(\);\n/m, "")
+    .replace(/  \/\/ native-round-v1 \(bridge step 4\):[\s\S]*?\n  \}\);\n/, "");
+  out = out
+    .replace(/OPENVAIM_UPDATE_TEST_SERVER/g, "VAIM_UPDATE_TEST_SERVER")
+    .replace(/appId:\s*"local\.aimtrainer\.offline"/g, `appId: "${VAIM.appId}"`);
+  out = out.replace(
+    /const DISCORD_CLIENT_ID\s*=\s*[^;]+;/,
+    `const DISCORD_CLIENT_ID = process.env.AIM_DISCORD_CLIENT_ID || ${JSON.stringify(discordClientId)};`
+  );
+  out = out.replace(
+    /(ipcMain\.handle\("aim:workshop:login",\s*async\s*\(\)\s*=>\s*\{\n)(?!\s*if \(!DISCORD_CLIENT_ID\))/,
+    '$1  if (!DISCORD_CLIENT_ID) {\n    throw new Error("Discord sign-in is not configured yet.");\n  }\n'
   );
   out = out.replace(
     /(async function workshopRequest\([^)]*\)\s*\{\n)(?!\s*if \(![^)]*WORKSHOP_API_BASE)/,
@@ -217,7 +282,43 @@ function transformBackupsJs(unix) {
 function transformLobbyBarJs(unix) {
   let out = unix
     .replace(/const DISCORD_INVITE\s*=\s*"[^"]*";/, `const DISCORD_INVITE = "${VAIM.discordInvite}";`)
-    .replace(/https:\/\/discord\.gg\/[A-Za-z0-9_-]+/g, VAIM.discordInvite);
+    .replace(/https:\/\/discord\.gg\/[A-Za-z0-9_-]+/g, VAIM.discordInvite)
+    .replace(/https:\/\/ko-fi\.com\/openvaim/g, "")
+    .replace(
+      /(\n\s*)bar\.prepend\(supportLink\);\n\s*perkCard\(supportLink\);/,
+      "$1if (false) { bar.prepend(supportLink); perkCard(supportLink); }"
+    );
+  return replaceBrandTokens(out);
+}
+
+function transformLeaderboardsJs(unix) {
+  let out = unix
+    .replace(/const KOFI\s*=\s*"[^"]*";/, 'const KOFI = "";')
+    .replace(/const teaserHtml\s*=\s*\(\)\s*=>\s*`[\s\S]*?`;/, 'const teaserHtml = () => "";');
+  return replaceBrandTokens(out);
+}
+
+function transformDiscordStatusJs(unix) {
+  const discordClientId = String(VAIM.discordClientId || "").trim();
+  let out = unix
+    .replace(/const CLIENT_ID\s*=\s*[^;]+;/, `const CLIENT_ID = process.env.AIM_DISCORD_RPC_ID || ${JSON.stringify(discordClientId)};`)
+    .replace(/https:\/\/discord\.gg\/[A-Za-z0-9_-]+/g, VAIM.discordInvite)
+    .replace(/https:\/\/github\.com\/[^/"]+\/[^/"]+\/releases/g, `https://github.com/${VAIM.repo}/releases`)
+    .replace(/"Join OpenVaim"/g, `"Join ${VAIM.name}"`)
+    .replace(/"Download OpenVaim"/g, `"Download ${VAIM.name}"`)
+    .replace(/(function connect\(n = 0\) \{\n)(?!\s*if \(!CLIENT_ID\))/, "$1  if (!CLIENT_ID) return;\n");
+  return replaceBrandTokens(out);
+}
+
+function transformNativeGameBridgeMjs(unix) {
+  let out = unix.replace(
+    /log\("native load failed:", err\?\.message\);\n\s*\/\/ native-only-v1[^\n]*\n\s*throw err;/,
+    [
+      'log("native load failed, falling back to web engine:", err?.message);',
+      '      toWeb(err?.message || "native engine unavailable");',
+      '      return web.engine.prepareScenario(report, signal);',
+    ].join("\n")
+  );
   return replaceBrandTokens(out);
 }
 
@@ -349,21 +450,63 @@ function transformDe9(unix) {
 }
 
 function transformPreloadJs(unix) {
-  if (unix.includes("shellInfo.workshopEnabled")) return unix;
   let out = unix;
-  const shellDecl = 'const shellInfo = ipcRenderer.sendSync("aim:shell:info");';
-  if (out.includes(shellDecl)) {
-    out = out.replace(/\n?const shellInfo = ipcRenderer\.sendSync\("aim:shell:info"\);\n*/g, "\n");
+  // Strip unused D3D11 CustomSkins and Native C++ IPC bridges from renderer contextBridge.
+  out = out
+    .replace(/\n  skins:\s*\{\n[\s\S]*?\n  \},(?=\n  \/\/ From release 1\.3\.0:)/, "")
+    .replace(/\n  \/\/ native-round-v1[^\n]*\n  native:\s*\{\n[\s\S]*?\n  \},(?=\n  \/\/ exit-button-v1)/, "");
+  if (!out.includes("shellInfo.workshopEnabled")) {
+    const shellDecl = 'const shellInfo = ipcRenderer.sendSync("aim:shell:info");';
+    if (out.includes(shellDecl)) {
+      out = out.replace(/\n?const shellInfo = ipcRenderer\.sendSync\("aim:shell:info"\);\n*/g, "\n");
+      out = out.replace(
+        'contextBridge.exposeInMainWorld("__aimDesktop", {',
+        `${shellDecl}\n\ncontextBridge.exposeInMainWorld("__aimDesktop", {`
+      );
+    }
     out = out.replace(
-      'contextBridge.exposeInMainWorld("__aimDesktop", {',
-      `${shellDecl}\n\ncontextBridge.exposeInMainWorld("__aimDesktop", {`
+      /\n(  workshop:\s*\{[\s\S]*?\n  \},)(?=\n  (?:\/\/ Desktop frame settings|setVsync:))/,
+      "\n  ...(shellInfo.workshopEnabled ? {\n$1\n  } : {}),"
     );
   }
-  out = out.replace(
-    /\n(  workshop:\s*\{[\s\S]*?\n  \},)(?=\n  (?:\/\/ Desktop frame settings|setVsync:))/,
-    "\n  ...(shellInfo.workshopEnabled ? {\n$1\n  } : {}),"
-  );
   return out;
+}
+
+function transformVideoSettingsJs(unix) {
+  // Fix upstream ReferenceError bug: renderAntiAliasing was removed with the web AA row.
+  let out = unix.replace(/renderLamps\(\);renderAntiAliasing\(\);/g, "renderLamps();");
+  // Restore standalone Display mode row above Resolution (previously injected by deleted native-video-setting.js).
+  if (!out.includes("aim-display-mode-row")) {
+    const displaySnippet = [
+      " function addDisplayModeControl(){",
+      "  const api=window.__aimDesktop?.display;if(!api)return;",
+      "  const options=[[0,'Fullscreen'],[1,'Windowed fullscreen'],[2,'Windowed']];",
+      "  const readDisplay=()=>{try{const m=Number(api.get());return [0,1,2].includes(m)?m:1;}catch{return 1;}};",
+      "  const paintDisplay=(row)=>{const cur=String(readDisplay());for(const b of row.querySelectorAll('button')){const on=b.dataset.displayMode===cur;b.classList.toggle('is-active',on);b.setAttribute('aria-checked',String(on));}};",
+      "  for(const res of document.querySelectorAll('.hall-field[data-setting=\"resolution\"]')){",
+      "   let row=res.parentElement?.querySelector(':scope > [data-setting=\"displayMode\"]');",
+      "   if(!row){",
+      "    const scope=[...res.attributes].filter(a=>a.name.startsWith('data-v-')).map(a=>a.name);",
+      "    row=document.createElement('div');row.className='hall-field hall-choice aim-display-mode-row';row.dataset.setting='displayMode';",
+      "    row.innerHTML='<span class=\"hall-field-text\"><b>Display mode</b><small>Fullscreen takes the screen over. Windowed fullscreen is borderless. Windowed is a normal window.</small></span><div class=\"hall-choice-options\" role=\"radiogroup\" aria-label=\"Display mode\"></div>';",
+      "    for(const [val,label] of options){const b=document.createElement('button');b.type='button';b.role='radio';b.dataset.displayMode=String(val);b.textContent=label;b.onclick=()=>{try{api.set(val);}catch{}try{const nv=JSON.parse(lsGet(nvKey)||'{}');nv.display=val;lsSet(nvKey,JSON.stringify(nv));}catch{}paintDisplay(row);};row.lastElementChild.append(b);}",
+      "    for(const el of [row,...row.querySelectorAll('*')])for(const a of scope)el.setAttribute(a,'');",
+      "    res.before(row);",
+      "   }",
+      "   paintDisplay(row);",
+      "  }",
+      " }",
+    ].join("\n");
+    out = out.replace(
+      " function addVideoControls(){",
+      displaySnippet + "\n function addVideoControls(){"
+    );
+    out = out.replace(
+      "window.__aimWatchPage(()=>{if(addQueued)return;addQueued=true;requestAnimationFrame(()=>{addQueued=false;addVideoControls()})},{childList:true,subtree:true});addVideoControls();",
+      "window.__aimWatchPage(()=>{if(addQueued)return;addQueued=true;requestAnimationFrame(()=>{addQueued=false;addVideoControls();addDisplayModeControl()})},{childList:true,subtree:true});addVideoControls();addDisplayModeControl();"
+    );
+  }
+  return replaceBrandTokens(out);
 }
 
 updateTextFile("app/package.json", transformPackageJson);
@@ -371,6 +514,10 @@ updateTextFile("app/main.js", transformMainJs);
 updateTextFile("app/preload.js", transformPreloadJs);
 updateTextFile("app/backups.js", transformBackupsJs);
 updateTextFile("app/lobby-bar.js", transformLobbyBarJs);
+updateTextFile("app/leaderboards.js", transformLeaderboardsJs);
+updateTextFile("app/discord-status.js", transformDiscordStatusJs);
+updateTextFile("app/video-settings.js", transformVideoSettingsJs);
+updateTextFile("app/movement-hud.css", replaceBrandTokens);
 updateTextFile("app/release-updates.js", transformReleaseUpdatesJs);
 updateTextFile("app/release-updates-ui.js", (u) =>
   replaceBrandTokens(u).replace(/official open-aim GitHub repository/g, `official ${VAIM.name} GitHub repository`)
@@ -397,6 +544,7 @@ for (const langFile of ["app/i18n/ko.json", "app/i18n/ja.json", "app/i18n/zh.jso
 
 for (const rel of [
   "app/site/local/threaded-game-bridge.mjs",
+  "app/site/local/native-game-bridge.mjs",
   "app/site/local/potato.mjs",
   "app/site/next/js/ChJ6FlD4.js",
   "app/site/next/js/Dc2Dm9E6.js",
@@ -408,7 +556,12 @@ for (const rel of [
   "app/site/_assets/r20261021-1/next/js/performance-diagnostics.mjs",
   "base/_assets/r20261021-1/i18n/local-mode.mjs",
 ]) {
-  updateTextFile(rel, rel.endsWith("threaded-game-bridge.mjs") ? replaceAllBrandTokens : replaceBrandTokens);
+  const fn = rel.endsWith("native-game-bridge.mjs")
+    ? transformNativeGameBridgeMjs
+    : rel.endsWith("threaded-game-bridge.mjs")
+      ? replaceAllBrandTokens
+      : replaceBrandTokens;
+  updateTextFile(rel, fn);
 }
 
 for (const rel of [

@@ -6,6 +6,8 @@
 node_modules/
 /app/dist/
 /landing/
+/workshop/
+.wrangler/
 
 # Python
 __pycache__/
@@ -16,6 +18,8 @@ __pycache__/
 # Logs and captures
 *.log
 *.har
+/skin-loader-report.json
+/skin-update-report.json
 
 # OS and editor clutter
 Thumbs.db

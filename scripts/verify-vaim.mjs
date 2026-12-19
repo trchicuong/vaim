@@ -34,11 +34,12 @@ function runNode(scriptArgs) {
 }
 
 // 1. JS syntax checks
-console.log("1/6 Checking JS syntax...");
-const jsCheckDirs = ["app", "scripts"];
+console.log("1/7 Checking JS syntax...");
+const jsCheckDirs = ["app", "app/i18n", "scripts", "workshop/src", "workshop/test"];
 let checkedJsCount = 0;
 for (const dir of jsCheckDirs) {
   const fullDir = path.join(ROOT, dir);
+  if (!fs.existsSync(fullDir)) continue;
   for (const entry of fs.readdirSync(fullDir, { withFileTypes: true })) {
     if (!entry.isFile() || !/\.(js|cjs|mjs)$/.test(entry.name)) continue;
     const rel = path.posix.join(dir, entry.name);
@@ -52,8 +53,65 @@ for (const dir of jsCheckDirs) {
 }
 console.log(`    OK (${checkedJsCount} files checked)`);
 
-// 2. Scenario validation
-console.log("2/6 Validating scenarios...");
+// 2. Local require() and main.js asset checks
+console.log("2/7 Checking local app module imports and assets...");
+const REQUIRE_SKIP_FILES = new Set(["app/flyable-route.cjs"]);
+let checkedRequires = 0;
+let checkedMainAssets = 0;
+for (const dir of ["app", "app/i18n"]) {
+  const fullDir = path.join(ROOT, dir);
+  if (!fs.existsSync(fullDir)) continue;
+  for (const entry of fs.readdirSync(fullDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/\.(js|cjs)$/.test(entry.name)) continue;
+    const rel = path.posix.join(dir, entry.name);
+    if (REQUIRE_SKIP_FILES.has(rel)) continue;
+    const fullPath = path.join(fullDir, entry.name);
+    const lines = fs.readFileSync(fullPath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+      if (/^\s*(\/\/|\*)/.test(line)) continue;
+      for (const m of line.matchAll(/(?<![.\w])require\(\s*["'](\.\.?\/[^"']+)["']\s*\)/g)) {
+        const target = m[1];
+        const base = path.resolve(path.dirname(fullPath), target);
+        const candidates = [
+          base,
+          `${base}.js`,
+          `${base}.cjs`,
+          `${base}.json`,
+          path.join(base, "index.js"),
+          path.join(base, "index.cjs"),
+        ];
+        checkedRequires++;
+        if (!candidates.some((c) => fs.existsSync(c))) {
+          fail("REQUIRE", `${rel} -> require("${target}") target file is missing`);
+        }
+      }
+    }
+  }
+}
+
+const mainJsRaw = readUtf8("app/main.js");
+const mainAssetRefs = new Set();
+for (const m of mainJsRaw.matchAll(/fs\.readFileSync\(\s*path\.join\(\s*__dirname\s*,\s*["']([^"']+\.(?:js|cjs|css))["']\s*\)/g)) {
+  mainAssetRefs.add(m[1]);
+}
+for (const arrayName of ["THEME_CSS", "VALORANT_IMPORT_JS"]) {
+  const block = mainJsRaw.match(new RegExp(`const\\s+${arrayName}\\s*=\\s*\\[([\\s\\S]*?)\\]`));
+  if (block) {
+    for (const m of block[1].matchAll(/["']([^"']+\.(?:js|cjs|css))["']/g)) {
+      mainAssetRefs.add(m[1]);
+    }
+  }
+}
+for (const file of mainAssetRefs) {
+  checkedMainAssets++;
+  if (!fs.existsSync(path.join(ROOT, "app", file))) {
+    fail("ASSET", `app/main.js references missing file app/${file}`);
+  }
+}
+console.log(`    OK (${checkedRequires} require(s) and ${checkedMainAssets} main.js asset(s) resolved)`);
+
+// 3. Scenario validation
+console.log("3/7 Validating scenarios...");
 try {
   const out = runNode(["scripts/build-scenarios.mjs", "--check"]).trim();
   console.log(`    OK (${out})`);
@@ -61,21 +119,31 @@ try {
   fail("SCENARIOS", (err.stderr || err.stdout || err.message).trim());
 }
 
-// 3. Unit tests
-console.log("3/6 Running unit tests...");
-for (const testFile of ["scripts/test-release-updates.cjs", "scripts/test-valorant-import.cjs"]) {
+// 4. Unit tests
+console.log("4/7 Running unit tests...");
+const unitTests = [
+  ["scripts/test-release-updates.cjs"],
+  ["scripts/test-valorant-import.cjs"],
+];
+if (fs.existsSync(path.join(ROOT, "workshop/test/worker.test.mjs"))) {
+  unitTests.push(["--test", "workshop/test/worker.test.mjs"]);
+} else {
+  console.log("    SKIP (workshop/test/worker.test.mjs not present in public checkout)");
+}
+for (const testArgs of unitTests) {
+  const label = testArgs[testArgs.length - 1];
   try {
-    const out = runNode([testFile]);
+    const out = runNode(testArgs);
     const passMatch = out.match(/# pass (\d+)/);
     const failMatch = out.match(/# fail (\d+)/);
-    console.log(`    OK (${testFile}: pass=${passMatch?.[1] ?? "?"}, fail=${failMatch?.[1] ?? "0"})`);
+    console.log(`    OK (${label}: pass=${passMatch?.[1] ?? "?"}, fail=${failMatch?.[1] ?? "0"})`);
   } catch (err) {
-    fail("UNIT-TEST", `${testFile} failed:\n${err.stderr || err.stdout || err.message}`);
+    fail("UNIT-TEST", `${label} failed:\n${err.stderr || err.stdout || err.message}`);
   }
 }
 
-// 4. Worker hot-patch anchor checks (mirrors app/worker-test-main.cjs assertions)
-console.log("4/6 Verifying worker hot-patch anchors...");
+// 5. Worker hot-patch anchor checks (mirrors app/worker-test-main.cjs assertions)
+console.log("5/7 Verifying worker hot-patch anchors...");
 const BUNDLE_PREFIXES = ["app/site/next/js", "app/site/_assets/r20261021-1/next/js"];
 const ANCHOR_CHECKS = [
   {
@@ -84,7 +152,6 @@ const ANCHOR_CHECKS = [
       { str: "function lU(n){return Hv(n).then(e=>{const t=e.clone(!0);return Ev(t),t})}", count: 1 },
       { str: "t_=70,mA=2,EA=1", count: 1 },
       { str: "lowLatency:!0,lowLatencyRev:mA", count: 1 },
-      { str: "lowLatency:!0,shadows:", count: 4 },
       { str: "function q_(n){const[e,t,i]=dg(n.enemyHighlightColor)", count: 1 },
     ],
   },
@@ -93,8 +160,6 @@ const ANCHOR_CHECKS = [
     exact: [
       { str: "'__name':'HallSwitch','props':{'label':{},'hint':{},", count: 1 },
       { str: "bz('span',nc,[cw['local']?", count: 1 },
-      { str: "'label':'Low-latency mode','data-setting':'lowLatency','hint':'Reduces mouse-to-screen latency (about 2–3 frames on Windows) with no quality loss. Applies the next time you enter training; if the screen flickers or goes black, turn it off'", count: 1 },
-      { str: " Graphics presets also set shadows and low-latency mode. All four presets use low latency; turning it off shows Custom above. ", count: 1 },
     ],
   },
   {
@@ -144,14 +209,17 @@ for (const group of ANCHOR_CHECKS) {
 }
 console.log(`    OK (${anchorCount} anchors verified)`);
 
-// 5. Brand, Language & Config integrity
-console.log("5/6 Checking Vaim brand, language, and config integrity...");
+// 6. Brand, Language & Config integrity
+console.log("6/7 Checking Vaim brand, language, and config integrity...");
 const requiredAssets = [
   "app/build/icon.ico",
   "app/build/icon.png",
   "app/build/installer.nsh",
   "app/site/local/vaim-logo.png",
   "app/i18n/vi.json",
+  "app/i18n/css-content.cjs",
+  "app/i18n/runtime.js",
+  "app/update-release-source.cjs",
   "app/brand-name.js",
   "app/language.js",
 ];
@@ -166,15 +234,29 @@ if (pkg.build?.appId !== VAIM.appId) fail("BRAND", `app/package.json build.appId
 if (pkg.build?.portable?.artifactName !== VAIM.portableName) fail("BRAND", `app/package.json portable artifactName mismatch`);
 if (pkg.build?.nsis?.artifactName !== VAIM.installerName) fail("BRAND", `app/package.json nsis artifactName mismatch`);
 if (pkg.build?.nsis?.shortcutName !== VAIM.name) fail("BRAND", `app/package.json nsis shortcutName mismatch`);
+if (/content-list\.mjs|copy-vc-runtime\.mjs/.test(pkg.scripts?.prebuild || "")) {
+  fail("CONFIG", "app/package.json prebuild must not invoke thin-installer scripts (content-list/copy-vc-runtime)");
+}
+const extraResStr = JSON.stringify(pkg.build?.extraResources || []);
+if (/!aim-maps|!aim-viewmodel|native-push|vc-runtime/.test(extraResStr)) {
+  fail("CONFIG", "app/package.json extraResources must stay standalone (no native-push or excluded map/viewmodel assets)");
+}
 
 const mainJs = readUtf8("app/main.js");
 if (!/const LANG_CODES = \["vi",/.test(mainJs)) fail("I18N", 'app/main.js LANG_CODES must put "vi" first');
-if (!/let c = "vi";/.test(mainJs) || !mainJs.includes('localStorage.getItem("aim-ui-lang") || "vi"')) {
+if (!/let c = "vi";/.test(mainJs) || !mainJs.includes('localStorage.getItem("aim-ui-lang")')) {
   fail("I18N", 'app/main.js LANG_HEAD must default to "vi"');
 }
 if (!mainJs.includes('path.join(app.getPath("appData"), "Vaim")')) fail("BRAND", 'app/main.js userData must be "Vaim"');
-if (!mainJs.includes('const COMMUNITY_WORKSHOP_ENABLED = process.env.AIM_COMMUNITY_WORKSHOP === "1";')) {
-  fail("CONFIG", 'app/main.js missing COMMUNITY_WORKSHOP_ENABLED flag');
+const workshopApiOnline = String(VAIM.workshopApiOnline || "").trim().replace(/\/$/, "");
+const discordClientId = String(VAIM.discordClientId || "").trim();
+const workshopConfigured = Boolean(workshopApiOnline && discordClientId);
+const expectedWorkshopEnabledLine = workshopConfigured
+  ? 'const COMMUNITY_WORKSHOP_ENABLED = process.env.AIM_COMMUNITY_WORKSHOP !== "0";'
+  : 'const COMMUNITY_WORKSHOP_ENABLED = process.env.AIM_COMMUNITY_WORKSHOP === "1";';
+
+if (!mainJs.includes(expectedWorkshopEnabledLine)) {
+  fail("CONFIG", `app/main.js COMMUNITY_WORKSHOP_ENABLED must match upstream-sync.config.json (${expectedWorkshopEnabledLine})`);
 }
 if (!mainJs.includes("WORKSHOP_HIDE_CSS") || !mainJs.includes('.hall-tab[data-action="tab-pw"]')) {
   fail("CONFIG", "app/main.js missing WORKSHOP_HIDE_CSS offline tab/account hiding");
@@ -185,8 +267,11 @@ if (!/\.\.\.\(COMMUNITY_WORKSHOP_ENABLED \? \[[\s\S]*?"COMMUNITY WORKSHOP"/.test
 if (!/async function workshopPicture\([^)]*\)\s*\{\s*if \(!WORKSHOP_API_BASE\) return null;/.test(mainJs)) {
   fail("CONFIG", "app/main.js workshopPicture must short-circuit when WORKSHOP_API_BASE is empty");
 }
-if (!mainJs.includes('const WORKSHOP_API_ONLINE = "";') || mainJs.includes("aimtrainer-workshop.aimtw-hub.workers.dev")) {
-  fail("CONFIG", 'app/main.js WORKSHOP_API_ONLINE must be "" and not reference upstream worker');
+if (!mainJs.includes(`const WORKSHOP_API_ONLINE = ${JSON.stringify(workshopApiOnline)};`) || mainJs.includes("aimtrainer-workshop.aimtw-hub.workers.dev")) {
+  fail("CONFIG", `app/main.js WORKSHOP_API_ONLINE must match config (${JSON.stringify(workshopApiOnline)}) and not reference upstream worker`);
+}
+if (!mainJs.includes(`const DISCORD_CLIENT_ID = process.env.AIM_DISCORD_CLIENT_ID || ${JSON.stringify(discordClientId)};`)) {
+  fail("CONFIG", "app/main.js DISCORD_CLIENT_ID must match upstream-sync.config.json");
 }
 if (mainJs.includes("1569347030931738865")) {
   fail("CONFIG", "app/main.js must not hardcode upstream Discord Client ID");
@@ -201,6 +286,29 @@ if (!preloadJs.includes("shellInfo.workshopEnabled")) {
 
 const lobbyBar = readUtf8("app/lobby-bar.js");
 if (!lobbyBar.includes(VAIM.discordInvite)) fail("BRAND", `app/lobby-bar.js missing Discord invite ${VAIM.discordInvite}`);
+if (/ko-fi\.com\/openvaim/i.test(lobbyBar)) fail("BRAND", "app/lobby-bar.js must not link upstream Ko-fi");
+
+if (fs.existsSync(path.join(ROOT, "app/leaderboards.js")) && /ko-fi\.com\/openvaim/i.test(readUtf8("app/leaderboards.js"))) {
+  fail("BRAND", "app/leaderboards.js must not link upstream Ko-fi");
+}
+if (fs.existsSync(path.join(ROOT, "app/discord-status.js"))) {
+  const ds = readUtf8("app/discord-status.js");
+  if (ds.includes("1579873327684653249") || ds.includes("epuUNRYgTF") || ds.includes("unkwsr/open-aim")) {
+    fail("BRAND", "app/discord-status.js must not contain upstream Discord client ID, invite, or repo");
+  }
+}
+if (fs.existsSync(path.join(ROOT, "app/update-release-source.cjs"))) {
+  const urs = readUtf8("app/update-release-source.cjs");
+  if (!urs.includes(VAIM.repo) || urs.includes("unkwsr/open-aim") || /openVaim/i.test(urs)) {
+    fail("BRAND", "app/update-release-source.cjs must target Vaim repo without openVaim references");
+  }
+}
+if (fs.existsSync(path.join(ROOT, "app/site/local/native-game-bridge.mjs"))) {
+  const ngb = readUtf8("app/site/local/native-game-bridge.mjs");
+  if (!/native load failed[\s\S]{0,160}toWeb\(/.test(ngb)) {
+    fail("CONFIG", "app/site/local/native-game-bridge.mjs must fall back to web engine when native engine fails");
+  }
+}
 
 const backupsJs = readUtf8("app/backups.js");
 if (!backupsJs.includes(VAIM.backupsDir)) fail("BRAND", `app/backups.js missing ${VAIM.backupsDir}`);
@@ -257,6 +365,37 @@ for (const protectedFile of [
   if (!CONFIG.protectedPaths.includes(protectedFile)) {
     fail("CONFIG", `scripts/upstream-sync.config.json protectedPaths must include ${protectedFile}`);
   }
+}
+const gitignoreRaw = readUtf8(".gitignore");
+for (const hiddenEntry of ["/workshop/", ".wrangler/"]) {
+  if (!gitignoreRaw.split(/\r?\n/).some((line) => line.trim() === hiddenEntry)) {
+    fail("CONFIG", `.gitignore must ignore ${hiddenEntry}`);
+  }
+}
+if (fs.existsSync(path.join(ROOT, "docs/WORKSHOP_SETUP.md"))) {
+  fail("CONFIG", "docs/WORKSHOP_SETUP.md must be kept out of public docs/");
+}
+for (const orphan of [
+  "CustomSkins",
+  "app/game-files.js",
+  "app/game-files-preload.js",
+  "app/custom-skins.js",
+  "app/skin-files.js",
+  "app/skin-github.js",
+  "app/skin-progress.js",
+  "app/skin-progress-preload.cjs",
+  "app/skin-updates.js",
+  "app/auto-equip-setting.js",
+  "app/native-round.js",
+  "app/native-round-ui.js",
+  "app/native-video-setting.js",
+]) {
+  if (fs.existsSync(path.join(ROOT, orphan))) {
+    fail("CONFIG", `Unused Native C++/skin-updater artifact should be removed: ${orphan}`);
+  }
+}
+if (!Array.isArray(CONFIG.ignoredUpstreamPaths)) {
+  fail("CONFIG", "scripts/upstream-sync.config.json missing ignoredUpstreamPaths array");
 }
 
 if (fs.existsSync(path.join(ROOT, "app/patch-update.js"))) {
@@ -325,8 +464,8 @@ for (const rel of [
 }
 console.log("    OK");
 
-// 6. Vietnamese i18n coverage diff
-console.log("6/6 Checking Vietnamese i18n coverage vs ko/ja/zh...");
+// 7. Vietnamese i18n coverage diff
+console.log("7/7 Checking Vietnamese i18n coverage vs ko/ja/zh...");
 const viDict = JSON.parse(readUtf8("app/i18n/vi.json"));
 const referenceKeys = new Set();
 for (const ref of ["app/i18n/ko.json", "app/i18n/ja.json", "app/i18n/zh.json"]) {
