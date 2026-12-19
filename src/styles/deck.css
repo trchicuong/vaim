@@ -1,0 +1,372 @@
+/* =========================================================
+   Full-Viewport SPA Deck Mode (7 Independent #link Views)
+   ========================================================= */
+html.deck-mode,
+html.deck-mode body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html.deck-mode #main-content {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  view-transition-name: deck-stage;
+}
+
+html.deck-mode .spa-view {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 70, 85, 0.45) var(--bg-base);
+}
+
+html.deck-mode .spa-view::-webkit-scrollbar {
+  width: 7px;
+}
+
+html.deck-mode .spa-view::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+html.deck-mode .spa-view::-webkit-scrollbar-thumb {
+  background: rgba(255, 70, 85, 0.38);
+}
+
+html.deck-mode .spa-view::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 70, 85, 0.65);
+}
+
+.spa-view.is-inactive {
+  content-visibility: hidden;
+}
+
+@supports not (content-visibility: hidden) {
+  .spa-view.is-inactive {
+    display: none;
+  }
+}
+
+.spa-view[hidden] {
+  display: none;
+}
+
+/* Home (#top): Pure One-Page Hero Download */
+#view-top .portal-hero {
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+@media (max-height: 680px), (max-width: 640px) {
+  #view-top .portal-hero {
+    height: auto;
+    min-height: 100dvh;
+  }
+}
+
+/* Content Deck Sections */
+.deck-section {
+  min-height: 100dvh;
+  padding-top: calc(var(--nav-h) + var(--space-8));
+  padding-bottom: var(--space-12);
+  border-top: 0;
+}
+
+/* FAQ View Anchors Closing CTA + Footer Cleanly */
+#view-faq:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+#view-faq .deck-section {
+  flex: 1 0 auto;
+  min-height: auto;
+}
+
+.closing-cta-embedded {
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-6);
+  background: var(--bg-alt);
+  border: 1px solid var(--border-default);
+  border-top: 2px solid var(--accent);
+}
+
+.closing-cta-embedded h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.8vw, 32px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-white);
+}
+
+/* Active Topbar Nav Underline */
+.nav-links a[aria-current='page'] {
+  color: var(--text-white);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Hide programmatic focus ring unless keyboard-navigating */
+h1[tabindex='-1']:focus:not(:focus-visible),
+h2[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Pinned Persistent Chrome During View Transitions */
+.site-header {
+  view-transition-name: site-header;
+}
+
+#scroll-progress {
+  view-transition-name: scroll-progress;
+}
+
+.deck-rail {
+  view-transition-name: deck-rail;
+}
+
+/* Directional Same-Document View Transitions */
+@keyframes deck-out-next {
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes deck-in-next {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes deck-out-prev {
+  to {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes deck-in-prev {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+html[data-deck-dir='next']::view-transition-old(deck-stage) {
+  animation: deck-out-next 220ms var(--ease-tactical) both;
+}
+
+html[data-deck-dir='next']::view-transition-new(deck-stage) {
+  animation: deck-in-next 220ms var(--ease-tactical) both;
+}
+
+html[data-deck-dir='prev']::view-transition-old(deck-stage) {
+  animation: deck-out-prev 220ms var(--ease-tactical) both;
+}
+
+html[data-deck-dir='prev']::view-transition-new(deck-stage) {
+  animation: deck-in-prev 220ms var(--ease-tactical) both;
+}
+
+/* Fallback CSS entrance animation when startViewTransition is unsupported */
+.spa-view.is-entering-next {
+  animation: deck-in-next 240ms var(--ease-tactical) both;
+}
+
+.spa-view.is-entering-prev {
+  animation: deck-in-prev 240ms var(--ease-tactical) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(deck-stage),
+  ::view-transition-new(deck-stage),
+  .spa-view.is-entering-next,
+  .spa-view.is-entering-prev {
+    animation: none !important;
+  }
+}
+
+/* Right-Edge Tactical Deck Navigation Rail */
+.deck-rail {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.deck-rail-counter {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-right: 4px;
+}
+
+.deck-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+
+.deck-rail-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  color: var(--text-secondary);
+}
+
+.deck-rail-label {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgba(8, 12, 18, 0.92);
+  border: 1px solid var(--border-default);
+  color: var(--text-white);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-tactical),
+    transform var(--dur-fast) var(--ease-tactical);
+}
+
+.deck-rail-pip {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: transparent;
+  border: 1px solid rgba(243, 245, 247, 0.42);
+  transform: rotate(45deg);
+  transition:
+    background-color var(--dur-base) var(--ease-tactical),
+    border-color var(--dur-base) var(--ease-tactical),
+    box-shadow var(--dur-base) var(--ease-tactical),
+    transform var(--dur-base) var(--ease-tactical);
+}
+
+.deck-rail-link:hover .deck-rail-label,
+.deck-rail-link:focus-visible .deck-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.deck-rail-link:hover .deck-rail-pip {
+  border-color: var(--text-white);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.deck-rail-link[aria-current='page'] .deck-rail-pip {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow-strong);
+  transform: rotate(45deg) scale(1.22);
+}
+
+/* Hide rail on narrower laptops/tablets so it never overlaps 1120px container */
+@media (max-width: 1220px) {
+  .deck-rail {
+    display: none;
+  }
+}
+
+/* Bottom Prev/Next Section Pager */
+.view-pager {
+  margin-top: var(--space-12);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.view-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition:
+    border-color var(--dur-base) var(--ease-tactical),
+    background-color var(--dur-base) var(--ease-tactical),
+    color var(--dur-base) var(--ease-tactical);
+}
+
+.view-pager-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--text-white);
+}
+
+.view-pager-next {
+  justify-self: end;
+}
+
+.view-pager-hint {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .deck-section {
+    padding-top: calc(var(--nav-h) + var(--space-5));
+    padding-bottom: var(--space-8);
+  }
+
+  .view-pager {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .view-pager-hint {
+    display: none;
+  }
+
+  .view-pager-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0 var(--space-3);
+    font-size: 12px;
+  }
+
+  .closing-cta-embedded {
+    padding: var(--space-6) var(--space-4);
+  }
+}

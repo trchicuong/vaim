@@ -222,6 +222,45 @@
   transform: scale(0.985);
 }
 
+/* Compact Size Modifiers (Topbar & Benchmark Side HUD) */
+.btn-portal-download-sm {
+  min-height: 36px;
+  padding: 0 16px;
+  border-width: 1.5px;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+
+.btn-portal-download-sm::before {
+  inset: -4px;
+}
+
+.btn-portal-download-sm:hover::before,
+.btn-portal-download-sm:focus-visible::before {
+  inset: -3px;
+}
+
+.btn-portal-download-sm .btn-portal-edge {
+  inset: -1.5px;
+  padding: 1.5px;
+}
+
+.btn-portal-download-md {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 13.5px;
+  letter-spacing: 0.1em;
+}
+
+.btn-portal-download-md::before {
+  inset: -5px;
+}
+
+.btn-portal-download-md:hover::before,
+.btn-portal-download-md:focus-visible::before {
+  inset: -4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-portal-fill,
   .btn-portal-sheen,
@@ -516,310 +555,9 @@ dialog.lightbox::backdrop {
   object-fit: contain;
 }
 
-/* =========================================================
-   System Compatibility Checker Dialog
-   ========================================================= */
-dialog.syscheck-dialog {
-  width: min(760px, calc(100vw - var(--space-8)));
-}
-
-dialog.syscheck-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.syscheck-body {
-  padding: var(--space-4);
-  overflow-y: auto;
-  display: grid;
-  gap: var(--space-4);
-  background: var(--bg-base);
-}
-
-.syscheck-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.syscheck-tab {
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-default);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-family: var(--font-main);
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-base) var(--ease-tactical),
-    color var(--dur-base) var(--ease-tactical),
-    border-color var(--dur-base) var(--ease-tactical);
-}
-
-.syscheck-tab:hover {
-  color: var(--text-white);
-  border-color: var(--border-strong);
-}
-
-.syscheck-tab[aria-selected='true'] {
-  background: var(--accent-fill);
-  border-color: var(--accent);
-  color: var(--text-white);
-}
-
-.syscheck-panel[hidden] {
-  display: none;
-}
-
-.syscheck-panel {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.syscheck-verdict {
-  padding: var(--space-4);
-  background: var(--bg-alt);
-  border: 1px solid var(--border-default);
-  border-left: 3px solid var(--accent);
-  display: grid;
-  gap: var(--space-2);
-}
-
-.syscheck-verdict[data-level='great'] {
-  border-left-color: #3ddc84;
-}
-
-.syscheck-verdict[data-level='good'] {
-  border-left-color: #f5b841;
-}
-
-.syscheck-verdict[data-level='weak'],
-.syscheck-verdict[data-level='unsupported'] {
-  border-left-color: var(--accent);
-}
-
-.syscheck-verdict[data-level='unknown'] {
-  border-left-color: var(--text-secondary);
-}
-
-.syscheck-badge {
-  justify-self: start;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--surface-elev);
-  border: 1px solid var(--border-default);
-  color: var(--text-white);
-}
-
-.syscheck-verdict[data-level='great'] .syscheck-badge {
-  border-color: rgba(61, 220, 132, 0.45);
-  color: #7df0ae;
-}
-
-.syscheck-verdict[data-level='good'] .syscheck-badge {
-  border-color: rgba(245, 184, 65, 0.5);
-  color: #ffd37a;
-}
-
-.syscheck-verdict[data-level='weak'] .syscheck-badge,
-.syscheck-verdict[data-level='unsupported'] .syscheck-badge {
-  border-color: var(--border-accent);
-  background: var(--accent-subtle);
-  color: #ff98a1;
-}
-
-.syscheck-verdict h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text-white);
-}
-
-.syscheck-verdict p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
-.syscheck-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.syscheck-stat {
-  padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  display: grid;
-  gap: 4px;
-}
-
-.syscheck-stat small {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.syscheck-stat strong {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  word-break: break-word;
-}
-
-.syscheck-bench {
-  padding: var(--space-3);
-  background: var(--bg-alt);
-  border: 1px solid var(--border-subtle);
-  display: grid;
-  gap: var(--space-3);
-}
-
-.syscheck-bench-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.syscheck-bench-head strong {
-  display: block;
-  font-size: 14px;
-  color: var(--text-white);
-}
-
-.syscheck-bench-head p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.syscheck-bar {
-  height: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  overflow: hidden;
-}
-
-.syscheck-bar-fill {
-  width: 0%;
-  height: 100%;
-  background: var(--accent);
-  transition: width 120ms linear;
-}
-
-.syscheck-canvas {
-  width: 100%;
-  max-height: 140px;
-  object-fit: cover;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-base);
-}
-
-.syscheck-note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.syscheck-tips-box {
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-}
-
-.syscheck-tips-box h4 {
-  margin: 0 0 var(--space-2);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-white);
-}
-
-.syscheck-tips {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 6px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.syscheck-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.syscheck-manual-lead {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
-.syscheck-presets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.syscheck-preset {
-  padding: var(--space-3);
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border-default);
-  color: var(--text-primary);
-  font-family: var(--font-main);
-  cursor: pointer;
-  display: grid;
-  gap: 4px;
-  transition:
-    background-color var(--dur-base) var(--ease-tactical),
-    border-color var(--dur-base) var(--ease-tactical);
-}
-
-.syscheck-preset strong {
-  font-size: 14px;
-  color: var(--text-white);
-}
-
-.syscheck-preset span {
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-.syscheck-preset:hover {
-  background: var(--surface-elev);
-  border-color: var(--border-strong);
-}
-
-.syscheck-preset[aria-pressed='true'] {
-  background: var(--accent-subtle);
-  border-color: var(--accent);
-}
-
-.syscheck-bench[hidden],
-.syscheck-canvas[hidden],
-.syscheck-note[hidden] {
-  display: none;
-}
-
 @media (pointer: coarse), (max-width: 1024px) {
   .btn-sm,
+  .btn-portal-download-sm,
   .lightbox-btn {
     min-height: 44px;
   }
@@ -833,6 +571,17 @@ dialog.syscheck-dialog[open] {
     font-size: 14.5px;
   }
 
+  .btn-portal-download-sm {
+    width: auto;
+    padding: 0 16px;
+    font-size: 12.5px;
+  }
+
+  .btn-portal-download-md {
+    width: 100%;
+    font-size: 13.5px;
+  }
+
   .faq-item > summary {
     padding: var(--space-3) var(--space-4);
     font-size: 15px;
@@ -840,18 +589,5 @@ dialog.syscheck-dialog[open] {
 
   .faq-body {
     padding: 0 var(--space-4) var(--space-4);
-  }
-
-  .syscheck-grid,
-  .syscheck-presets {
-    grid-template-columns: 1fr;
-  }
-
-  .syscheck-foot {
-    flex-direction: column;
-  }
-
-  .syscheck-foot .btn {
-    width: 100%;
   }
 }

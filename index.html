@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vaim — Luyện Ngắm Bắn VALORANT Trên Bản Đồ Thực</title>
-  <meta name="description" content="Ứng dụng luyện tập ngắm bắn VALORANT trên 12 bản đồ thực với 119 bài tập, Match Lobby, Playlists offline, 6 đặc vụ, vật lý 128-tick, Studio 3D và giao diện Tiếng Việt mặc định.">
+  <meta name="description" content="Ứng dụng luyện tập ngắm bắn VALORANT trên 12 bản đồ thực với 119 bài tập, Match Lobby, Playlists, Community Workshop & Bảng Xếp Hạng, 7 đặc vụ, Gun Buddies 3D, Studio 3D và giao diện Tiếng Việt mặc định.">
   <meta name="theme-color" content="#0b1118">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vaim — Luyện Ngắm Bắn VALORANT Trên Bản Đồ Thực">
-  <meta property="og:description" content="119 bài tập trên 12 bản đồ VALORANT (có Fracture mới), 3 đấu trường Aim Rush / Aim Reflex & Trường bắn (Range), 6 đặc vụ, Studio 3D và chạy Offline 100%.">
+  <meta property="og:description" content="119 bài tập trên 12 bản đồ VALORANT, 3 đấu trường Aim Rush / Aim Reflex & Trường bắn (Range), 7 đặc vụ, Gun Buddies 3D, Studio 3D, luyện tập Offline & Community Workshop.">
   <meta property="og:image" content="./images/hero-sunset.png">
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-aim-32.png">
@@ -34,11 +34,12 @@
       </button>
 
       <nav class="nav-links" id="primary-nav" aria-label="Điều hướng chính">
-        <a href="#features" data-open-hub="maps">Bản đồ &amp; Chế độ</a>
-        <a href="#features" data-open-hub="studio">Studio 3D</a>
-        <a href="#features" data-open-hub="setup">Sens Tools</a>
-        <a href="#arsenal">Đặc vụ &amp; Skin</a>
-        <a href="#faq">Hỏi đáp</a>
+        <a href="#maps" data-nav-view="maps">Bản đồ &amp; Chế độ</a>
+        <a href="#studio" data-nav-view="studio">Studio 3D</a>
+        <a href="#sens-tools" data-nav-view="sens-tools">Sens Tools</a>
+        <a href="#arsenal" data-nav-view="arsenal">Đặc vụ &amp; Skin</a>
+        <a href="#benchmark" data-nav-view="benchmark">Benchmark 3D</a>
+        <a href="#faq" data-nav-view="faq">Hỏi đáp</a>
       </nav>
 
       <div class="nav-actions">
@@ -50,8 +51,12 @@
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M19.3 5.6A16.6 16.6 0 0 0 15.2 4.3l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1A16.6 16.6 0 0 0 4.7 5.6C2.1 9.5 1.4 13.3 1.8 17a16.8 16.8 0 0 0 5 2.6l1.1-1.7c-.6-.2-1.2-.5-1.8-.9l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.7a16.8 16.8 0 0 0 5-2.6c.5-4.3-.7-8.1-2.9-11.4ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
           <span>Discord</span>
         </a>
-        <a class="btn btn-sm btn-primary nav-dl-cta" href="https://github.com/trchicuong/vaim/releases/latest/download/Vaim-Setup.exe">
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <a class="btn btn-portal-download btn-portal-download-sm nav-dl-cta" href="https://github.com/trchicuong/vaim/releases/latest/download/Vaim-Setup.exe">
+          <span class="btn-portal-edge" aria-hidden="true"></span>
+          <span class="btn-portal-clip" aria-hidden="true"><span class="btn-portal-fill"></span><span class="btn-portal-sheen"></span></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
+            <path d="M3 5.5L10.5 4.4V11.4H3V5.5ZM11.7 4.2L21 2.9V11.4H11.7V4.2ZM3 12.6H10.5V19.6L3 18.5V12.6ZM11.7 12.6H21V21.1L11.7 19.8V12.6Z"/>
+          </svg>
           <span>Tải Windows</span>
         </a>
       </div>
@@ -59,6 +64,7 @@
   </header>
 
   <main id="main-content">
+    <div id="view-top" class="spa-view" data-view="top">
     <section class="portal-hero" id="top">
       <div class="portal-bg-wrap" aria-hidden="true">
         <img class="portal-bg-img" src="./images/hero-sunset.png" alt="" fetchpriority="high" width="1920" height="1080">
@@ -82,7 +88,7 @@
       <div class="container portal-center-wrap">
         <div class="portal-center">
           <span class="portal-kicker">VALORANT Aim Trainer</span>
-          <h1 class="portal-title">Luyện Ngắm Chuẩn VALORANT</h1>
+          <h1 class="portal-title" id="heading-top" tabindex="-1">Luyện Ngắm Chuẩn VALORANT</h1>
 
           <svg class="portal-crest-svg" viewBox="0 0 360 22" fill="none" aria-hidden="true">
             <defs>
@@ -110,10 +116,10 @@
               </svg>
               <span>Tải Về Cho Windows</span>
             </a>
-            <button type="button" class="btn btn-portal-sub" data-open-syscheck>
+            <a class="btn btn-portal-sub" href="#benchmark">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="1"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
               <span>Kiểm Tra Cấu Hình</span>
-            </button>
+            </a>
           </div>
 
           <div class="portal-sublinks">
@@ -131,19 +137,19 @@
             </button>
           </div>
 
-          <p class="portal-specs">119 Bài Tập — 12 Bản Đồ Thực — 3 Đấu Trường &amp; Range — 6 Đặc Vụ — 128-Tick — Offline 100%</p>
+          <p class="portal-specs">119 Bài Tập — 12 Bản Đồ Thực — 7 Đặc Vụ — Gun Buddies 3D — Chơi Offline &amp; Community Workshop</p>
         </div>
       </div>
 
       <div class="portal-foot">
         <div class="container portal-foot-inner">
-          <span class="portal-sys">Windows 10/11 | Chơi Offline | Tự Cập Nhật Nhanh | Tự Sao Lưu</span>
-          <a class="portal-scroll-cue" href="#features">
-            <span>Khám Phá Tính Năng</span>
+          <span class="portal-sys">Windows 10/11 | Chơi Offline &amp; Workshop | Tự Cập Nhật Nhanh | Tự Sao Lưu</span>
+          <a class="portal-scroll-cue" href="#maps">
+            <span>Cuộn Để Khám Phá</span>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </a>
           <div class="portal-foot-right">
-            <a class="portal-quick-btn" href="#features" data-open-hub="setup">
+            <a class="portal-quick-btn" href="#sens-tools">
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               <span>Sens Tools &amp; eDPI</span>
             </a>
@@ -151,34 +157,21 @@
         </div>
       </div>
     </section>
+    </div>
 
-    <section class="section" id="features">
+    <div id="view-maps" class="spa-view is-inactive" data-view="maps" hidden inert>
+    <section class="section deck-section" aria-labelledby="heading-maps">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <span class="sec-eyebrow">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Hệ Thống Luyện Tập</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <span>Bản Đồ &amp; Chế Độ</span>
           </span>
-          <h2 class="sec-title">119 Bài Tập, Studio 3D và Công Cụ VALORANT</h2>
-          <p class="sec-lead">Chuyển nhanh giữa 3 nhóm tính năng cốt lõi: bản đồ thực &amp; Match Lobby, trình dựng bài tập Studio 3D, hoặc tối ưu độ mượt &amp; Sens Tools.</p>
+          <h1 class="sec-title" id="heading-maps" tabindex="-1">12 Bản Đồ Thực, 119 Bài Tập &amp; Match Lobby</h1>
+          <p class="sec-lead">Chọn bản đồ VALORANT, xem trước các tuyến luyện tập Pre-aim / Retake, điều chỉnh 10 bậc Rank bot, chạy Playlists khởi động và khám phá bài tập cộng đồng.</p>
         </div>
 
-        <div class="hub-tabs reveal" role="tablist" aria-label="Nhóm tính năng chính của Vaim">
-          <button class="hub-tab" type="button" role="tab" id="tab-hub-maps" data-hub-tab="maps" aria-controls="panel-hub-maps" aria-selected="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            <span>Bản Đồ, Chế Độ &amp; Lobby</span>
-          </button>
-          <button class="hub-tab" type="button" role="tab" id="tab-hub-studio" data-hub-tab="studio" aria-controls="panel-hub-studio" aria-selected="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span>Studio 3D &amp; Hành Vi Bot</span>
-          </button>
-          <button class="hub-tab" type="button" role="tab" id="tab-hub-setup" data-hub-tab="setup" aria-controls="panel-hub-setup" aria-selected="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            <span>Hiệu Năng, Offline &amp; Sens Tools</span>
-          </button>
-        </div>
-
-        <div class="hub-panel" id="panel-hub-maps" data-hub-panel="maps" role="tabpanel" aria-labelledby="tab-hub-maps">
+        <div id="panel-hub-maps">
           <div class="map-chips" id="map-chips" role="group" aria-label="Chọn bản đồ"></div>
 
           <div class="map-spotlight" aria-live="polite">
@@ -209,7 +202,7 @@
                 </span>
                 <h3>Pre-aim Route</h3>
               </div>
-              <p>Di chuyển theo tuyến tiến công thực tế và đặt Crosshair sẵn vào các góc đứng phổ biến trước khi chạm mặt đối thủ.</p>
+              <p>Đi đúng tuyến tiến công và kê tâm sẵn vào các góc phổ biến trước khi chạm mặt bot.</p>
             </article>
 
             <article class="mode-card">
@@ -219,7 +212,7 @@
                 </span>
                 <h3>Retake &amp; Giữ Site</h3>
               </div>
-              <p>Chống bot đẩy vào site theo đợt hoặc solo dọn góc khi Retake trên 12 bản đồ thực, hỗ trợ dây đu (zipline) ở 6/12 bản đồ (Split, Summit, Lotus, Abyss, Icebox, Fracture).</p>
+              <p>Thủ site hoặc solo Retake trên 12 bản đồ thực, hỗ trợ dây đu (zipline) ở 6/12 bản đồ.</p>
             </article>
 
             <article class="mode-card">
@@ -229,7 +222,7 @@
                 </span>
                 <h3>Anti-flash</h3>
               </div>
-              <p>Bot tung flash từ bộ kỹ năng đặc vụ (Phoenix, KAY/O, Yoru, Reyna...) rồi swing ngay sau đó để rèn phản xạ quay né và bắn trả.</p>
+              <p>Bot tung flash rồi swing ngay sau đó để rèn phản xạ quay né và dứt điểm gọn.</p>
             </article>
 
             <article class="mode-card">
@@ -239,7 +232,7 @@
                 </span>
                 <h3>Aim Rush &amp; Aim Reflex</h3>
               </div>
-              <p>Chiến đấu trên 3 đấu trường (Layout 1, Layout 2, Boxyard) với tùy chọn số lượng bot tràn vào liên tục và chế độ chỉ tính Headshot.</p>
+              <p>3 đấu trường riêng (Layout 1, Layout 2, Boxyard) kèm tùy chỉnh số bot và chỉ tính Headshot.</p>
             </article>
 
             <article class="mode-card">
@@ -249,7 +242,7 @@
                 </span>
                 <h3>Bot Tracking &amp; Air Tracking</h3>
               </div>
-              <p>Bao gồm Bot Tracking, Bot Tracking 360 và Air Tracking để luyện bám tâm mục tiêu di chuyển cắt ngang và bật nhảy trên không.</p>
+              <p>Tracking ngang, xoay 360° và bám tâm mục tiêu bật nhảy liên tục trên không.</p>
             </article>
 
             <article class="mode-card">
@@ -259,7 +252,7 @@
                 </span>
                 <h3>Đấu Đơn Kỹ Năng Đặc Vụ</h3>
               </div>
-              <p>Tập tình huống <strong>Iso Ult (Kill Contract)</strong> và <strong>Counter Raze Ult</strong> trong vai Reyna hạ gục Raze trước khi chạm đất.</p>
+              <p>Thực chiến kèo <strong>Iso Ult (Kill Contract)</strong> và <strong>Counter Raze Ult</strong> đúng nhịp thi đấu.</p>
             </article>
           </div>
 
@@ -271,19 +264,19 @@
                 </span>
                 <h3>Match Lobby Mới</h3>
               </div>
-              <p>Thiết lập trận tập nhanh và trực quan ngay từ màn hình sảnh trước khi vào bản đồ 3D.</p>
+              <p>Thiết lập trận tập trực quan ngay tại sảnh trước khi vào bản đồ 3D.</p>
               <ul class="feature-points">
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Chọn bản đồ trực quan qua bảng chọn nghiêng và xem trước sơ đồ 2D vị trí bot spawn cùng góc nhìn bài tập.</span>
+                  <span>Bảng chọn bản đồ nghiêng kèm xem trước sơ đồ 2D vị trí bot spawn.</span>
                 </li>
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Tùy chỉnh nhanh bậc Rank bot và thời lượng vòng đấu linh hoạt từ 30 giây đến 5 phút.</span>
+                  <span>Chỉnh nhanh Rank bot và thời lượng vòng đấu (30 giây đến 5 phút).</span>
                 </li>
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Chỉnh số lượng bot và bật chế độ chỉ tính Headshot cho Aim Rush / Aim Reflex.</span>
+                  <span>Tùy chỉnh số bot và bật chỉ tính Headshot cho Aim Rush / Aim Reflex.</span>
                 </li>
               </ul>
             </article>
@@ -293,21 +286,21 @@
                 <span class="card-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                 </span>
-                <h3>Playlists Khởi Động Offline</h3>
+                <h3>Playlists &amp; Community Workshop</h3>
               </div>
-              <p>Gom chuỗi bài tập khởi động thành lộ trình liền mạch, tối ưu cho thói quen luyện tâm mỗi ngày.</p>
+              <p>Gom bài tập khởi động thành lộ trình liền mạch hoặc đua top cùng cộng đồng.</p>
               <ul class="feature-points">
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Tự động chạy nối tiếp các bài tập trong danh sách với bộ đếm ngược chuyển bài rõ ràng.</span>
+                  <span>Tự chạy nối tiếp theo danh sách với bộ đếm chuyển bài và xáo trộn thứ tự.</span>
                 </li>
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Hỗ trợ xáo trộn thứ tự bài tập để giữ phản xạ luôn nhạy bén trước khi vào rank.</span>
+                  <span>Chia sẻ nhanh qua mã offline (<code>PL1...</code>) hoặc mã ngắn trực tuyến (<code>PL-...</code>).</span>
                 </li>
                 <li>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Xuất và nhập mã playlist hoàn toàn offline (<code>PL1...</code>) để lưu trữ hoặc chia sẻ trực tiếp dưới dạng văn bản.</span>
+                  <span>Đăng nhập Discord tùy chọn để duyệt Workshop và đua Bảng Xếp Hạng 14 ngày.</span>
                 </li>
               </ul>
             </article>
@@ -323,7 +316,34 @@
           </div>
         </div>
 
-        <div class="hub-panel" id="panel-hub-studio" data-hub-panel="studio" role="tabpanel" aria-labelledby="tab-hub-studio" hidden>
+        <nav class="view-pager" aria-label="Chuyển mục">
+          <a class="view-pager-btn" href="#top">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Trang Chủ</span>
+          </a>
+          <span class="view-pager-hint">Cuộn để chuyển mục</span>
+          <a class="view-pager-btn view-pager-next" href="#studio">
+            <span>Studio 3D</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+    </div>
+
+    <div id="view-studio" class="spa-view is-inactive" data-view="studio" hidden inert>
+    <section class="section section-alt deck-section" aria-labelledby="heading-studio">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-eyebrow">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Trình Tạo Bài Tập</span>
+          </span>
+          <h1 class="sec-title" id="heading-studio" tabindex="-1">Studio 3D &amp; Hành Vi Bot Thực Chiến</h1>
+          <p class="sec-lead">Tự dựng bài tập trên bản đồ thật ở góc nhìn 2D/3D chi tiết, cấu hình bot Hunter/Mirror/Copycat, Auto trades, kiểm tra Standing Hitboxes 3D và đăng chia sẻ trực tiếp lên Community Workshop.</p>
+        </div>
+
+        <div id="panel-hub-studio">
           <div class="studio-tabs" role="tablist" aria-label="Các chế độ trong Studio">
             <button class="studio-tab" type="button" role="tab" id="tab-studio-3d" aria-controls="panel-studio-3d" aria-selected="true">3D Chi Tiết</button>
             <button class="studio-tab" type="button" role="tab" id="tab-studio-bot" aria-controls="panel-studio-bot" aria-selected="false">Hành Vi Bot &amp; Xây Dựng</button>
@@ -340,8 +360,8 @@
                 </span>
               </button>
               <div class="shot-cap">
-                <strong>Góc nhìn 3D chi tiết (Detailed) — Đặt bot bám sát bề mặt thật</strong>
-                <p>Chuyển mượt giữa bản đồ 2D, 3D gọn và 3D chi tiết của game thật. Dùng điểm xuất phát ngẫu nhiên, vạch kích hoạt, Waves lên đến 30 phút và dựng ảnh bìa 3D cho bài tập tự tạo.</p>
+                <strong>Góc nhìn 3D chi tiết (Detailed) — Đặt bot sát bề mặt thật</strong>
+                <p>Chuyển nhanh giữa 2D, 3D gọn và 3D chi tiết; hỗ trợ Waves, khóa No agent, dựng ảnh bìa 3D và đăng trực tiếp lên Community Workshop.</p>
               </div>
             </article>
           </div>
@@ -357,8 +377,8 @@
                   </span>
                 </button>
                 <div class="shot-cap">
-                  <strong>Tinh chỉnh Holder, Strafer, Peeker, Hunter, Mirror &amp; Flash</strong>
-                  <p>Thiết lập độ cao nhảy, xác suất ngồi tránh đạn, tagging, góc ném flash, hành vi Hunter/Mirror, Auto trades và điểm giữ tâm Hold dot riêng cho từng bài tập.</p>
+                  <strong>Tinh chỉnh Hunter, Mirror, Auto Trades &amp; Flash</strong>
+                  <p>Cấu hình nhảy, ngồi, tagging, góc ném flash, khóa No agent và điểm giữ tâm Hold dot riêng cho từng bài tập.</p>
                 </div>
               </article>
 
@@ -372,7 +392,7 @@
                 </button>
                 <div class="shot-cap">
                   <strong>Dựng khu tập tùy chỉnh từ khối 3D</strong>
-                  <p>Xây dựng góc đứng riêng bằng tường, thùng che chắn, cầu thang, dốc nghiêng (ramp) và tường có ô cửa sổ với chế độ căn góc 90 độ.</p>
+                  <p>Dựng góc đứng bằng tường, thùng, cầu thang, dốc nghiêng và ô cửa sổ với chế độ căn góc 90 độ.</p>
                 </div>
               </article>
             </div>
@@ -389,7 +409,7 @@
               </button>
               <div class="shot-cap">
                 <strong>Ghi lại chính lượt chạy của bạn — Lưu vào Runs Library</strong>
-                <p>Copycat tái hiện trung thực thao tác strafe, counter-strafe, ngồi, nhảy và nhịp bắn bạn vừa thực hiện, hoặc kết hợp Auto trades và Mirror để luyện đối đầu.</p>
+                <p>Copycat phát lại chính thao tác strafe, ngồi, nhảy và nhịp bắn bạn vừa ghi; dễ dàng kết hợp Mirror và Auto trades.</p>
               </div>
             </article>
           </div>
@@ -402,7 +422,7 @@
                 </span>
                 <h3>Hành Vi Bot Hunter</h3>
               </div>
-              <p>Chủ động tìm đường quanh vật cản, wide swing, jiggle, crouch/jump peek, lùi về và peek lại liên tục như người chơi thật.</p>
+              <p>Tự tìm đường quanh vật cản, wide swing, jiggle, crouch/jump peek và lùi peek lại như người chơi thật.</p>
             </article>
 
             <article class="highlight-card">
@@ -412,7 +432,7 @@
                 </span>
                 <h3>Bot Mirror &amp; Copycat</h3>
               </div>
-              <p>Mirror phản chiếu trực tiếp chuyển động của bạn theo thời gian thực; Copycat phát lại chính xác các lượt chạy lưu trong Runs library.</p>
+              <p>Mirror phản chiếu chuyển động thời gian thực; Copycat phát lại chính xác lượt chạy từ Runs library.</p>
             </article>
 
             <article class="highlight-card">
@@ -422,7 +442,7 @@
                 </span>
                 <h3>Auto Trades &amp; Hold Dot</h3>
               </div>
-              <p>Kích hoạt Auto trades để luyện bắn trả đồng đội bot và gắn điểm giữ tâm Hold dot nhằm chuẩn hóa vị trí đặt Crosshair.</p>
+              <p>Luyện bắn trả bot đồng đội với Auto trades và gắn điểm giữ tâm Hold dot để chuẩn hóa Crosshair.</p>
             </article>
 
             <article class="highlight-card">
@@ -432,30 +452,57 @@
                 </span>
                 <h3>Standing Hitboxes 3D &amp; Ảnh Bìa 3D</h3>
               </div>
-              <p>Kiểm tra trực quan 22 vùng trúng đạn đầu/thân/chân theo ngoại hình đặc vụ và dựng ảnh bìa 3D cho bài tập tự tạo.</p>
+              <p>Xem trực quan 22 vùng trúng đạn theo từng đặc vụ và tự dựng ảnh bìa 3D cho bài tập chia sẻ.</p>
             </article>
           </div>
         </div>
 
-        <div class="hub-panel" id="panel-hub-setup" data-hub-panel="setup" role="tabpanel" aria-labelledby="tab-hub-setup" hidden>
+        <nav class="view-pager" aria-label="Chuyển mục">
+          <a class="view-pager-btn" href="#maps">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Bản Đồ &amp; Chế Độ</span>
+          </a>
+          <span class="view-pager-hint">Cuộn để chuyển mục</span>
+          <a class="view-pager-btn view-pager-next" href="#sens-tools">
+            <span>Sens Tools</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+    </div>
+
+    <div id="view-sens-tools" class="spa-view is-inactive" data-view="sens-tools" hidden inert>
+    <section class="section deck-section" aria-labelledby="heading-sens-tools">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-eyebrow">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Cài Đặt &amp; Độ Nhạy</span>
+          </span>
+          <h1 class="sec-title" id="heading-sens-tools" tabindex="-1">Tối Ưu Độ Mượt, Offline &amp; Sens Tools</h1>
+          <p class="sec-lead">Tùy chỉnh hiển thị toàn màn hình, cân bằng âm thanh súng/hạ gục, giao diện Tiếng Việt mặc định, tự sao lưu và quy đổi độ nhạy chuột giữa các game FPS.</p>
+        </div>
+
+        <div id="panel-hub-setup">
           <div class="setup-grid">
             <div>
               <div class="tech-list">
                 <article class="tech-item">
-                  <h3>1. Phản hồi chuột nhanh &amp; Mượt mà như trong game</h3>
-                  <p>Mô phỏng nhịp bắn chuẩn 128-tick giúp thao tác chuột nhạy, ổn định và giảm độ trễ. Nhấn <code>Esc</code> để tạm dừng hoặc tiếp tục ngay mà không thoát toàn màn hình (chuyển toàn màn hình bằng <code>F11</code>), tùy chọn tắt VSync, giới hạn FPS và tự động tập lại ngay khi bị bot hạ gục.</p>
+                  <h3>1. Hiển thị linh hoạt &amp; Điều khiển chuẩn tay</h3>
+                  <p>Khởi chạy toàn màn hình và tự khôi phục sau Alt+Tab; tùy chọn Toàn màn hình / Không viền / Cửa sổ, bật/tắt cuộn chuột đổi súng, <code>Esc</code> không thoát toàn màn hình (<code>F11</code> chuyển nhanh), giới hạn FPS và tự tập lại khi bị hạ.</p>
                 </article>
                 <article class="tech-item">
-                  <h3>2. Hiệu ứng thực tế &amp; Tối ưu cho máy cấu hình yếu</h3>
-                  <p>Tích hợp hiệu ứng trúng đạn, dáng ngã tự nhiên của bot cùng các tiện ích như nhấn/giữ để ngồi, hiện vị trí bot kế tiếp, hồi giáp sau mỗi mạng hạ gục và phím đổi nhanh vũ khí vừa dùng. Máy yếu có thể giảm chi tiết bề mặt và ánh sáng bản đồ để giữ khung hình ổn định.</p>
+                  <h3>2. Map Color Grade, Movement HUD &amp; Audio Mix</h3>
+                  <p>Chỉnh tông màu bản đồ (Tiêu chuẩn / Ấm / Nổi bật), theo dõi nhịp di chuyển/deadzone, tách riêng âm lượng tiếng súng và hạ gục (0–200%) kèm cân đều độ lớn giữa skin, bộ tiếng Vandal mới và chế độ Tương thích cho máy yếu.</p>
                 </article>
                 <article class="tech-item">
-                  <h3>3. Tiếng Việt mặc định &amp; Nhập cài đặt từ VALORANT</h3>
-                  <p>Giao diện Tiếng Việt hoàn chỉnh ngay khi mở với hơn 4.530 mục đã dịch (có thể chuyển sang Tiếng Anh, Hàn, Nhật hoặc Trung). Tự động lấy độ nhạy chuột, hệ số ngắm, mã Crosshair và phím tắt từ VALORANT trong vài giây, có xem trước và Hoàn tác.</p>
+                  <h3>3. Tiếng Việt mặc định &amp; Nhập nhanh từ VALORANT</h3>
+                  <p>Hơn 4.800 mục Tiếng Việt sẵn ngay khi mở (hỗ trợ thêm Anh, Hàn, Nhật, Trung). Tự nhập độ nhạy, hệ số ngắm, Crosshair và phím tắt từ VALORANT trong vài giây, có xem trước và Hoàn tác.</p>
                 </article>
                 <article class="tech-item">
-                  <h3>4. Chạy 100% Offline, Tự sao lưu &amp; Cập nhật nhanh</h3>
-                  <p>Toàn bộ kỷ lục, danh sách tập, bài tập tự tạo và cài đặt đều lưu an toàn trên máy và được tự động sao lưu mỗi lần mở ứng dụng. Khi có bản mới, ứng dụng tự cập nhật gọn nhẹ ngay bên trong mà không làm mất dữ liệu cá nhân.</p>
+                  <h3>4. Offline cốt lõi, Workshop tùy chọn &amp; Cập nhật nhanh</h3>
+                  <p>119 bài tập, Studio 3D và kỷ lục chạy Offline 100%, tự sao lưu mỗi lần mở. Đăng nhập Discord tùy chọn để dùng Community Workshop và Bảng Xếp Hạng; tự cập nhật gọn nhẹ an toàn ngay trong app.</p>
                 </article>
               </div>
 
@@ -501,25 +548,39 @@
             </div>
           </div>
         </div>
+
+        <nav class="view-pager" aria-label="Chuyển mục">
+          <a class="view-pager-btn" href="#studio">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Studio 3D</span>
+          </a>
+          <span class="view-pager-hint">Cuộn để chuyển mục</span>
+          <a class="view-pager-btn view-pager-next" href="#arsenal">
+            <span>Đặc Vụ &amp; Skin</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </nav>
       </div>
     </section>
+    </div>
 
-    <section class="section section-alt" id="arsenal">
+    <div id="view-arsenal" class="spa-view is-inactive" data-view="arsenal" hidden inert>
+    <section class="section section-alt deck-section" id="arsenal" aria-labelledby="heading-arsenal">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <span class="sec-eyebrow">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
             <span>Đặc Vụ &amp; Kho Vũ Khí</span>
           </span>
-          <h2 class="sec-title">6 Đặc Vụ Chơi Được &amp; Kho Skin Mở Rộng</h2>
-          <p class="sec-lead">Nhấn <code>N</code> trong trận để đổi ngay giữa 6 đặc vụ với bộ kỹ năng sát thực tế, thay skin ngay trong menu tạm dừng mà không cần chơi lại vòng, sử dụng thêm Warden và Bandit cùng hoạt ảnh ngắm ADS/Sniper zoom 2x và bộ skin Collection đa dạng.</p>
+          <h1 class="sec-title" id="heading-arsenal" tabindex="-1">7 Đặc Vụ Chơi Được &amp; Kho Skin, Gun Buddies</h1>
+          <p class="sec-lead">Nhấn <code>N</code> để đổi ngay giữa 7 đặc vụ (gồm <strong>Cypher</strong>), thay skin tức thì trong menu tạm dừng (<code>Esc</code>), gắn <strong>Gun Buddies 3D</strong> và sử dụng ngắm ADS / Sniper zoom 2x.</p>
         </div>
 
-        <div class="agent-stage reveal">
+        <div class="agent-stage">
           <div class="agent-visual-stage">
             <span class="agent-watermark" id="agent-watermark" aria-hidden="true">JETT</span>
             <img class="agent-full-img" id="agent-full-img" src="./images/jett.webp" alt="Đặc vụ Jett trong Vaim" loading="lazy" width="1024" height="920">
-            <span class="agent-key-hint">Nhấn <code>N</code> trong trận để đổi nhanh 6 đặc vụ</span>
+            <span class="agent-key-hint">Nhấn <code>N</code> trong trận để đổi nhanh 7 đặc vụ</span>
           </div>
 
           <div class="agent-dossier">
@@ -548,6 +609,10 @@
                 <img src="./images/raze.webp" alt="" loading="lazy" width="200" height="230">
                 <span>Raze</span>
               </button>
+              <button type="button" class="agent-pick" data-agent="cypher" aria-pressed="false">
+                <img src="./images/cypher.webp" alt="" loading="lazy" width="200" height="230">
+                <span>Cypher</span>
+              </button>
             </div>
 
             <div class="agent-info" aria-live="polite">
@@ -566,7 +631,7 @@
           </div>
         </div>
 
-        <div class="gallery-strip reveal">
+        <div class="gallery-strip">
           <article class="shot-card">
             <button type="button" class="shot-trigger" data-shot="./images/rifle-ads.png" data-caption="Ngắm qua tâm điểm điện tử (ADS) trên RGX Vandal tại Sunset">
               <img src="./images/rifle-ads.png" alt="Ngắm qua tâm điểm điện tử (ADS) trên RGX Vandal tại Sunset" loading="lazy" width="1920" height="1080">
@@ -638,47 +703,61 @@
           </article>
         </div>
 
-        <div class="collection-panel reveal">
+        <div class="collection-panel">
           <div class="collection-head">
-            <h3>Kho Vũ Khí &amp; Collection Mở Rộng</h3>
-            <span>Đổi skin ngay giữa trận trong menu tạm dừng — hỗ trợ thêm Warden, Bandit cùng hàng loạt skin Vandal, Phantom và Cận chiến</span>
+            <h3>Kho Vũ Khí, Collection &amp; Gun Buddies 3D</h3>
+            <span>Đổi skin ngay giữa trận trong menu tạm dừng — hỗ trợ tab Gun Buddies 3D xoay xem trước móc treo Immortal và Radiant cho từng khẩu súng</span>
           </div>
           <div class="collection-grid">
             <div class="collection-group">
               <h4>Vandal Collection</h4>
-              <p class="collection-list"><strong>Aemondir Vandal</strong>, <strong>Holo Meridian</strong>, <strong>Black Market Vandal</strong>, <strong>Evori Dreamwings Vandal</strong>, <strong>Prime Vandal</strong>, <strong>Singularity Vandal</strong>, <strong>Prelude to Chaos Vandal</strong>, <strong>Solarstride Vandal</strong>, <strong>VCT 2025 Vandal</strong>, RGX Vandal, Gaia Vandal, Champions Vandal, Kuronami Vandal.</p>
+              <p class="collection-list"><strong>Aemondir Vandal</strong> (hiệu ứng nâng cấp), <strong>Prelude to Chaos Vandal</strong> (nhiều biến thể màu), <strong>Holo Meridian</strong>, <strong>Black Market Vandal</strong>, <strong>Evori Dreamwings Vandal</strong>, <strong>Prime Vandal</strong>, <strong>Singularity Vandal</strong>, <strong>Solarstride Vandal</strong>, <strong>VCT 2025 Vandal</strong>, RGX Vandal, Gaia Vandal, Champions Vandal, Kuronami Vandal.</p>
             </div>
             <div class="collection-group">
               <h4>Phantom Collection</h4>
               <p class="collection-list"><strong>Ayakashi Phantom</strong>, <strong>Mystbloom Phantom</strong>, <strong>Oni Phantom</strong>, BlastX Phantom, Recon Phantom, Helix Phantom cùng nhiều biến thể màu sắc.</p>
             </div>
             <div class="collection-group">
-              <h4>Vũ Khí Mới, Súng Phụ &amp; Cận Chiến</h4>
-              <p class="collection-list"><strong>Reaver Karambit</strong>, <strong>Prime Karambit</strong>, <strong>Kogitsune</strong>, <strong>Holoflare</strong>, <strong>Warden</strong>, <strong>Bandit</strong>, <strong>Kuronami Sheriff</strong>, <strong>Phaseguard Ghost</strong>, <strong>VCT 2025 Karambit</strong>, <strong>Kuronami Naru-Kami</strong>, <strong>Prime Kunai</strong>, <strong>Phaseguard Splitter</strong>, Damascus Steel Karambit.</p>
+              <h4>Vũ Khí, Cận Chiến &amp; Gun Buddies 3D</h4>
+              <p class="collection-list"><strong>Gun Buddies 3D</strong> (<strong>Immortal</strong>, <strong>Radiant</strong> gắn riêng cho Ghost, Sheriff, Vandal, Phantom, Guardian, Operator), <strong>Reaver Karambit</strong>, <strong>Prime Karambit</strong>, <strong>Kogitsune</strong>, <strong>Holoflare</strong>, <strong>Warden</strong>, <strong>Bandit</strong>, <strong>Kuronami Sheriff</strong>, <strong>Phaseguard Ghost</strong>, <strong>VCT 2025 Karambit</strong>, <strong>Kuronami Naru-Kami</strong>, <strong>Prime Kunai</strong>, <strong>Phaseguard Splitter</strong>, Damascus Steel Karambit.</p>
             </div>
           </div>
         </div>
+
+        <nav class="view-pager" aria-label="Chuyển mục">
+          <a class="view-pager-btn" href="#sens-tools">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Sens Tools</span>
+          </a>
+          <span class="view-pager-hint">Cuộn để chuyển mục</span>
+          <a class="view-pager-btn view-pager-next" href="#benchmark">
+            <span>Benchmark 3D</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </nav>
       </div>
     </section>
+    </div>
 
-    <section class="section" id="faq" aria-labelledby="faq-heading">
+    <div id="view-faq" class="spa-view is-inactive" data-view="faq" hidden inert>
+    <section class="section deck-section" id="faq" aria-labelledby="heading-faq">
       <div class="container">
-        <div class="sec-head reveal">
+        <div class="sec-head">
           <span class="sec-eyebrow">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>Giải Đáp Nhanh</span>
           </span>
-          <h2 class="sec-title" id="faq-heading">Câu Hỏi Thường Gặp</h2>
+          <h1 class="sec-title" id="heading-faq" tabindex="-1">Câu Hỏi Thường Gặp</h1>
         </div>
 
-        <div class="faq-list reveal">
+        <div class="faq-list">
           <details class="faq-item">
             <summary>
               <span>Vaim yêu cầu cấu hình máy như thế nào và có chơi Offline được không?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Vaim yêu cầu Windows 10 hoặc Windows 11 cùng card đồ họa hỗ trợ 3D (WebGL 2). Toàn bộ 119 bài tập, 12 bản đồ VALORANT, 3 đấu trường Aim Rush / Aim Reflex, Trường bắn (Range), 6 đặc vụ, bộ skin và Studio hoạt động 100% Offline không cần kết nối mạng hay đăng nhập tài khoản. Máy cấu hình yếu có thể giảm chi tiết bề mặt và ánh sáng bản đồ trong phần cài đặt hình ảnh để giữ FPS ổn định.
+              Cần Windows 10/11 có đồ họa 3D. Toàn bộ 119 bài tập, 12 bản đồ, Studio 3D, 7 đặc vụ, skin và Gun Buddies 3D luôn chạy <strong>Offline 100%</strong>; mạng chỉ cần khi mở Workshop, Bảng Xếp Hạng hoặc cập nhật. Máy yếu có thể bật <strong>chế độ Tương thích</strong>, <strong>bề mặt bản đồ phẳng</strong> và <strong>giảm đèn bản đồ</strong> để giữ FPS ổn định.
             </div>
           </details>
 
@@ -688,17 +767,17 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Có. Giao diện mặc định là Tiếng Việt với hơn 4.530 mục Tiếng Việt, nhưng bạn có thể chuyển sang English, 한국어, 日本語 hoặc 中文 bất kỳ lúc nào tại <strong>Cài đặt &gt; Ngôn ngữ</strong>.
+              Mặc định là Tiếng Việt (hơn 4.800 mục đã dịch). Bạn có thể đổi sang English, 한국어, 日本語 hoặc 中文 tại <strong>Cài đặt &gt; Ngôn ngữ</strong>.
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span>Vaim chia sẻ chuỗi bài tập khởi động và cập nhật phiên bản mới như thế nào?</span>
+              <span>Community Workshop, Playlists và tính năng tự cập nhật hoạt động như thế nào?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Để đảm bảo hoạt động 100% Offline, Community Workshop và đăng nhập Discord trong app đang được tắt. Bạn có thể gom các bài tập thành <strong>Playlists</strong> và xuất hoặc nhập mã playlist offline (<code>PL1...</code>) để chia sẻ với bạn bè. Khi có bản mới, Vaim hỗ trợ tự cập nhật nhanh ngay trong ứng dụng, chỉ tải phần thay đổi và giữ nguyên toàn bộ cài đặt cùng dữ liệu luyện tập của bạn.
+              Không cần đăng nhập vẫn tạo và chia sẻ mã playlist offline (<code>PL1...</code>). Khi đăng nhập Discord (tùy chọn), bạn mở khóa thêm <strong>Community Workshop</strong>, mã playlist ngắn trực tuyến (<code>PL-...</code>), <strong>Bảng Xếp Hạng</strong> và thưởng Gun Buddies theo mùa. Bản mới tự cập nhật gọn nhẹ ngay trong app, giữ nguyên dữ liệu cũ.
             </div>
           </details>
 
@@ -708,7 +787,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Ứng dụng dùng máy chủ cục bộ trên cổng <code>8000</code>. Nếu bị trùng cổng, bạn có thể thêm tham số <code>--port=8001</code> (từ <code>1024</code> đến <code>65535</code>) vào cuối mục Target của shortcut hoặc đặt biến môi trường <code>AIM_PORT</code>. Dữ liệu trình duyệt được lưu theo từng cổng nên hãy giữ nguyên cổng giữa các lần chơi.
+              App dùng cổng cục bộ <code>8000</code>. Nếu bị trùng, thêm <code>--port=8001</code> (<code>1024–65535</code>) vào Target của shortcut hoặc đặt <code>AIM_PORT</code>. Hãy giữ nguyên cổng để không tách rời dữ liệu đã lưu.
             </div>
           </details>
 
@@ -718,7 +797,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Toàn bộ cài đặt, kỷ lục, danh sách tập, bài tập và lượt chạy Studio được lưu tại <code>%APPDATA%\Vaim</code> và được tự động sao lưu mỗi lần khởi động sang <code>%APPDATA%\Vaim-Backups</code> (giữ tối đa 10 bản gần nhất, có thể tạo thêm hoặc xuất/nhập thủ công ở mục <strong>Sao lưu (Backups)</strong> trên thanh công cụ).
+              Dữ liệu, lượt chạy và bot Studio lưu tại <code>%APPDATA%\Vaim</code> và tự sao lưu mỗi lần mở sang <code>%APPDATA%\Vaim-Backups</code> (giữ 10 bản gần nhất; hỗ trợ xuất/nhập thủ công trong mục <strong>Sao lưu</strong>).
             </div>
           </details>
 
@@ -728,18 +807,14 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="faq-body">
-              Cài đặt Node.js 20+, clone repo <code>https://github.com/trchicuong/vaim.git</code>, đi vào thư mục <code>app/</code> và chạy <code>npm install</code> rồi <code>npm start</code> để khởi chạy bản dev (dùng thư mục riêng <code>test-data/Vaim</code> ở cổng <code>8137</code>), hoặc <code>npm run build</code> để xuất bản cài đặt Windows.
+              Cài Node.js 20+, clone <code>https://github.com/trchicuong/vaim.git</code>, vào <code>app/</code> chạy <code>npm install</code> rồi <code>npm start</code> (dev cổng <code>8137</code>) hoặc <code>npm run build</code> để đóng gói Windows.
             </div>
           </details>
         </div>
-      </div>
-    </section>
 
-    <section class="section section-alt section-closing">
-      <div class="container">
-        <div class="closing-cta reveal">
-          <h3>Sẵn Sàng Vào Sân Tập</h3>
-          <p>Tải Vaim miễn phí cho Windows, nhập cài đặt VALORANT trong vài giây, tạo Playlists khởi động offline và tham gia Discord cộng đồng Vaim Việt Nam để trao đổi mã playlist cùng bài tập Studio.</p>
+        <div class="closing-cta closing-cta-embedded">
+          <h2>Sẵn Sàng Vào Sân Tập</h2>
+          <p>Tải Vaim miễn phí cho Windows, nhập cài đặt VALORANT trong vài giây, luyện tập Offline mọi lúc hoặc đăng nhập Discord để khám phá Community Workshop, đua Bảng Xếp Hạng và trao đổi bài tập cùng cộng đồng Vaim Việt Nam.</p>
           <div class="closing-actions">
             <a class="btn btn-portal-download" href="https://github.com/trchicuong/vaim/releases/latest/download/Vaim-Setup.exe">
               <span class="btn-portal-edge" aria-hidden="true"></span>
@@ -755,36 +830,312 @@
             <a class="btn btn-ghost" href="https://github.com/trchicuong/vaim" target="_blank" rel="noopener noreferrer">
               <span>GitHub Repo</span>
             </a>
-            <button type="button" class="btn btn-ghost" data-open-syscheck>
+            <a class="btn btn-ghost" href="#benchmark">
               <span>Kiểm Tra Cấu Hình</span>
-            </button>
+            </a>
           </div>
         </div>
+
+        <nav class="view-pager" aria-label="Chuyển mục">
+          <a class="view-pager-btn" href="#benchmark">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Benchmark 3D</span>
+          </a>
+          <span class="view-pager-hint">Cuộn để về trang chủ</span>
+          <a class="view-pager-btn view-pager-next" href="#top">
+            <span>Về Trang Chủ</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        </nav>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-credits">
+          <strong>Vaim — VALORANT Aim Trainer</strong>
+          <span>
+            Phát hành theo giấy phép MIT. Xây dựng trên Electron và three.js. Kế thừa và phát triển từ mã nguồn mở
+            <a href="https://github.com/unkwsr/open-aim" target="_blank" rel="noopener noreferrer">unkwsr/open-aim</a>
+            cùng nền tảng ý tưởng và kỹ thuật nén bản đồ từ
+            <a href="https://ishoutu.cn/aim" target="_blank" rel="noopener noreferrer">ishoutu.cn/aim</a>.
+          </span>
+          <span>Dự án phi thương mại phục vụ luyện tập kỹ năng cá nhân, không liên kết và không được bảo trợ bởi Riot Games. VALORANT cùng tài nguyên bản đồ và vũ khí thuộc bản quyền của Riot Games.</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/trchicuong/vaim" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/trchicuong/vaim/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://discord.gg/DGK4tCvVWy" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a href="#top">Về trang chủ</a>
+        </div>
+      </div>
+    </footer>
+    </div>
+
+    <div id="view-benchmark" class="spa-view is-inactive" data-view="benchmark" hidden inert>
+      <section class="bench-hero" aria-labelledby="bench-heading">
+        <div class="bench-backdrop" aria-hidden="true">
+          <div class="bench-grid-bg"></div>
+          <div class="bench-aura"></div>
+          <div class="bench-vignette"></div>
+        </div>
+
+        <div class="container bench-shell">
+          <div class="bench-topbar">
+            <div class="bench-topbar-left">
+              <a class="bench-back-link" href="#top">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Quay Lại Trang Chủ</span>
+              </a>
+              <span class="bench-eyebrow">VAIM 3D BENCHMARK</span>
+            </div>
+
+            <div class="bench-tabs" role="tablist" aria-label="Chế độ kiểm tra cấu hình">
+              <button type="button" class="bench-tab" role="tab" id="tab-bench-auto" data-bench-tab="auto" aria-controls="panel-bench-auto" aria-selected="true">Đo Máy Đang Dùng</button>
+              <button type="button" class="bench-tab" role="tab" id="tab-bench-manual" data-bench-tab="manual" aria-controls="panel-bench-manual" aria-selected="false">Tra Cứu Máy Ở Nhà</button>
+            </div>
+          </div>
+
+          <div id="panel-bench-auto" class="bench-panel" data-bench-panel="auto" role="tabpanel" aria-labelledby="tab-bench-auto">
+            <div class="bench-console">
+              <div class="bench-stage-card">
+                <div class="bench-viewport" id="bench-viewport" data-state="idle">
+                  <span class="bench-corner bench-corner-tl" aria-hidden="true"></span>
+                  <span class="bench-corner bench-corner-tr" aria-hidden="true"></span>
+                  <span class="bench-corner bench-corner-bl" aria-hidden="true"></span>
+                  <span class="bench-corner bench-corner-br" aria-hidden="true"></span>
+
+                  <canvas id="bench-gl-canvas" class="bench-gl-canvas" width="960" height="540" aria-label="Khung mô phỏng kiểm tra độ mượt 3D trực tiếp"></canvas>
+
+                  <div class="bench-vp-hud" aria-hidden="true">
+                    <span class="bench-phase-pill" id="bench-phase-pill">Sẵn sàng</span>
+                    <span class="bench-res-pill" id="bench-res-pill">Đang đo màn hình...</span>
+                  </div>
+
+                  <div class="bench-idle-overlay" id="bench-idle-overlay">
+                    <span class="bench-kicker">Kiểm Tra Hiệu Năng Trực Tiếp Trên Trình Duyệt</span>
+                    <h1 class="bench-title" id="bench-heading" tabindex="-1">Kiểm Tra Cấu Hình &amp; Benchmark 3D</h1>
+                    <p class="bench-lead">Chạy mô phỏng 3D qua 3 mức tải thực tế (~6 giây) để đo độ mượt khung hình, điểm hiệu năng và gợi ý cài đặt Vaim phù hợp nhất cho máy của bạn.</p>
+                    <div class="bench-start-wrap">
+                      <button type="button" class="btn btn-portal-download bench-start-btn" id="bench-start-btn">
+                        <span class="btn-portal-edge" aria-hidden="true"></span>
+                        <span class="btn-portal-clip" aria-hidden="true"><span class="btn-portal-fill"></span><span class="btn-portal-sheen"></span></span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        <span id="bench-start-label">Bắt Đầu Chạy Benchmark 3D</span>
+                      </button>
+                    </div>
+                    <p class="bench-idle-hint" id="bench-idle-hint">An toàn 100%, không cần cài đặt. Chạy hoàn toàn ngay trên máy bạn.</p>
+                  </div>
+
+                  <div class="bench-vp-foot">
+                    <div class="bench-vp-progress-row">
+                      <span class="bench-stage-caption" id="bench-stage-caption">Bấm bắt đầu để khởi chạy 3 giai đoạn kiểm tra 3D.</span>
+                      <span class="bench-live-fps" id="bench-live-fps">— FPS</span>
+                    </div>
+                    <progress class="bench-progress" id="bench-progress" max="100" value="0">0%</progress>
+                    <ol class="bench-stages" aria-label="Tiến độ các giai đoạn đo 3D">
+                      <li class="bench-stage" data-bench-stage="1">1. Ánh sáng &amp; Địa hình</li>
+                      <li class="bench-stage" data-bench-stage="2">2. Đa mục tiêu</li>
+                      <li class="bench-stage" data-bench-stage="3">3. Tải cực đại</li>
+                    </ol>
+                  </div>
+                </div>
+
+                <div class="bench-graph-wrap">
+                  <div class="bench-graph-head">
+                    <strong>Biểu đồ tốc độ khung hình trực tiếp (FPS)</strong>
+                    <div class="bench-graph-legend" aria-hidden="true">
+                      <span class="bench-leg bench-leg-fps">FPS trực tiếp</span>
+                      <span class="bench-leg bench-leg-144">Mốc 144 FPS</span>
+                      <span class="bench-leg bench-leg-60">Mốc 60 FPS</span>
+                    </div>
+                  </div>
+                  <canvas id="bench-graph-canvas" class="bench-graph-canvas" width="900" height="150" aria-label="Biểu đồ đường thể hiện số khung hình mỗi giây trong lúc đo"></canvas>
+                </div>
+              </div>
+
+              <aside class="bench-hud-col" aria-label="Bảng thông số và kết quả đo">
+                <div class="bench-score-card" id="bench-score-card" data-level="unknown">
+                  <div class="bench-gauge-wrap">
+                    <svg class="bench-gauge-svg" viewBox="0 0 180 180" aria-hidden="true">
+                      <circle class="bench-gauge-track" cx="90" cy="90" r="74"/>
+                      <circle class="bench-gauge-arc" id="bench-gauge-arc" cx="90" cy="90" r="74" stroke-dasharray="464.96" stroke-dashoffset="464.96"/>
+                    </svg>
+                    <div class="bench-gauge-center">
+                      <span class="bench-score-label">ĐIỂM HIỆU NĂNG</span>
+                      <strong class="bench-score-value" id="bench-score-value">—</strong>
+                      <span class="bench-score-max">/ 10.000</span>
+                    </div>
+                  </div>
+                  <span class="bench-tier-badge" id="bench-tier-badge">Chưa có điểm đo</span>
+
+                  <div class="bench-kpi-row">
+                    <div class="bench-kpi">
+                      <small>FPS Trung Bình</small>
+                      <strong id="bench-kpi-avg">—</strong>
+                    </div>
+                    <div class="bench-kpi">
+                      <small>1% Thấp Nhất</small>
+                      <strong id="bench-kpi-low">—</strong>
+                    </div>
+                    <div class="bench-kpi">
+                      <small>Độ Trễ Khung</small>
+                      <strong id="bench-kpi-ms">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bench-hw-grid">
+                  <div class="bench-hw-tile">
+                    <small>Hệ điều hành</small>
+                    <strong id="sc-os">—</strong>
+                  </div>
+                  <div class="bench-hw-tile">
+                    <small>Card đồ họa</small>
+                    <strong id="sc-gpu">—</strong>
+                  </div>
+                  <div class="bench-hw-tile">
+                    <small>Đồ họa 3D</small>
+                    <strong id="sc-webgl">—</strong>
+                  </div>
+                  <div class="bench-hw-tile">
+                    <small>CPU, RAM &amp; Màn hình</small>
+                    <strong id="sc-cpuram">—</strong>
+                  </div>
+                </div>
+
+                <div class="bench-actions">
+                  <button type="button" class="btn btn-ghost bench-action-btn" id="bench-rerun-btn">Chạy Lại Benchmark</button>
+                  <a class="btn btn-portal-download btn-portal-download-md bench-action-btn" href="https://github.com/trchicuong/vaim/releases/latest/download/Vaim-Setup.exe">
+                    <span class="btn-portal-edge" aria-hidden="true"></span>
+                    <span class="btn-portal-clip" aria-hidden="true"><span class="btn-portal-fill"></span><span class="btn-portal-sheen"></span></span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
+                      <path d="M3 5.5L10.5 4.4V11.4H3V5.5ZM11.7 4.2L21 2.9V11.4H11.7V4.2ZM3 12.6H10.5V19.6L3 18.5V12.6ZM11.7 12.6H21V21.1L11.7 19.8V12.6Z"/>
+                    </svg>
+                    <span>Tải Vaim-Setup.exe</span>
+                  </a>
+                </div>
+              </aside>
+            </div>
+
+            <div class="bench-details">
+              <div class="bench-verdict" id="bench-verdict" data-level="unknown" aria-live="polite">
+                <div class="bench-verdict-head">
+                  <span class="bench-verdict-badge" id="bench-verdict-badge">Sẵn sàng kiểm tra</span>
+                  <h2 id="bench-verdict-title">Đang đọc thông tin thiết bị</h2>
+                </div>
+                <p id="bench-verdict-desc"></p>
+                <p id="bench-dual-note" class="bench-dual-note" hidden>Lưu ý cho Laptop có 2 card đồ họa: trình duyệt có thể mặc định dùng card tiết kiệm điện để đo nên điểm có thể thấp hơn khi chạy ứng dụng Vaim bằng card rời.</p>
+              </div>
+
+              <div class="bench-tips-card">
+                <h3>Gợi ý cài đặt Vaim phù hợp cho máy này</h3>
+                <ul id="bench-tips" class="bench-tips-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-bench-manual" class="bench-panel bench-manual-panel" data-bench-panel="manual" role="tabpanel" aria-labelledby="tab-bench-manual" hidden>
+            <div class="bench-manual-head">
+              <span class="bench-kicker">Tra Cứu Nhanh Không Cần Đo Trực Tiếp</span>
+              <h2>Chọn Cấu Hình Máy Windows Ở Nhà</h2>
+              <p>Dành cho bạn đang xem trên điện thoại, máy Mac hoặc muốn kiểm tra nhanh giúp bạn bè trước khi tải Vaim.</p>
+            </div>
+
+            <div class="bench-presets" role="group" aria-label="Chọn nhóm cấu hình máy tính">
+              <button type="button" class="bench-preset" data-bench-preset="gaming" aria-pressed="true">
+                <span class="bench-preset-tag">Khuyên dùng</span>
+                <strong>PC / Laptop Gaming</strong>
+                <span>Có card đồ họa rời (GTX, RTX, RX...)</span>
+              </button>
+              <button type="button" class="bench-preset" data-bench-preset="office-new" aria-pressed="false">
+                <span class="bench-preset-tag">Ổn định</span>
+                <strong>Laptop văn phòng đời mới</strong>
+                <span>Core i5/i7, Ryzen 5/7 có đồ họa tích hợp mới</span>
+              </button>
+              <button type="button" class="bench-preset" data-bench-preset="office-old" aria-pressed="false">
+                <span class="bench-preset-tag">Cơ bản</span>
+                <strong>Máy văn phòng cũ</strong>
+                <span>Không card rời, cấu hình phổ thông</span>
+              </button>
+              <button type="button" class="bench-preset" data-bench-preset="unsure" aria-pressed="false">
+                <span class="bench-preset-tag">Gợi ý</span>
+                <strong>Chưa rõ cấu hình</strong>
+                <span>Không chắc máy đang dùng chip hoặc card gì</span>
+              </button>
+            </div>
+
+            <div class="bench-manual-result">
+              <div class="bench-verdict" id="bench-manual-verdict" data-level="great" aria-live="polite">
+                <div class="bench-verdict-head">
+                  <span class="bench-verdict-badge" id="bench-manual-badge">Chạy Rất Mượt</span>
+                  <h3 id="bench-manual-title"></h3>
+                </div>
+                <p id="bench-manual-desc"></p>
+
+                <div class="bench-range-box">
+                  <div class="bench-range-head">
+                    <span>Ước lượng độ mượt dự kiến trong Vaim</span>
+                    <strong id="bench-manual-fps">144 - 240+ FPS</strong>
+                  </div>
+                  <div class="bench-range-track" aria-hidden="true">
+                    <div class="bench-range-fill" id="bench-manual-bar"></div>
+                  </div>
+                  <div class="bench-range-scale" aria-hidden="true">
+                    <span>30 FPS</span>
+                    <span>60 FPS</span>
+                    <span>144 FPS</span>
+                    <span>240+ FPS</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-tips-card">
+                <h3>Hướng dẫn tối ưu khuyến nghị</h3>
+                <ul id="bench-manual-tips" class="bench-tips-list"></ul>
+                <div class="bench-manual-cta">
+                  <a class="btn btn-portal-download" href="https://github.com/trchicuong/vaim/releases/latest/download/Vaim-Setup.exe">
+                    <span class="btn-portal-edge" aria-hidden="true"></span>
+                    <span class="btn-portal-clip" aria-hidden="true"><span class="btn-portal-fill"></span><span class="btn-portal-sheen"></span></span>
+                    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor">
+                      <path d="M3 5.5L10.5 4.4V11.4H3V5.5ZM11.7 4.2L21 2.9V11.4H11.7V4.2ZM3 12.6H10.5V19.6L3 18.5V12.6ZM11.7 12.6H21V21.1L11.7 19.8V12.6Z"/>
+                    </svg>
+                    <span>Tải Vaim-Setup.exe</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="view-pager" aria-label="Chuyển mục">
+            <a class="view-pager-btn" href="#arsenal">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Đặc Vụ &amp; Skin</span>
+            </a>
+            <span class="view-pager-hint">Cuộn để chuyển mục</span>
+            <a class="view-pager-btn view-pager-next" href="#faq">
+              <span>Hỏi Đáp</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </nav>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-credits">
-        <strong>Vaim — VALORANT Aim Trainer</strong>
-        <span>
-          Phát hành theo giấy phép MIT. Xây dựng trên Electron và three.js. Kế thừa và phát triển từ mã nguồn mở
-          <a href="https://github.com/unkwsr/open-aim" target="_blank" rel="noopener noreferrer">unkwsr/open-aim</a>
-          cùng nền tảng ý tưởng và kỹ thuật nén bản đồ từ
-          <a href="https://ishoutu.cn/aim" target="_blank" rel="noopener noreferrer">ishoutu.cn/aim</a>.
-        </span>
-        <span>Dự án phi thương mại phục vụ luyện tập kỹ năng cá nhân, không liên kết và không được bảo trợ bởi Riot Games. VALORANT cùng tài nguyên bản đồ và vũ khí thuộc bản quyền của Riot Games.</span>
-      </div>
-
-      <div class="footer-links">
-        <a href="https://github.com/trchicuong/vaim" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/trchicuong/vaim/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://discord.gg/DGK4tCvVWy" target="_blank" rel="noopener noreferrer">Discord</a>
-        <a href="#top">Lên đầu trang</a>
-      </div>
-    </div>
-  </footer>
+  <nav class="deck-rail" id="deck-rail" aria-label="Điều hướng nhanh theo mục">
+    <span class="deck-rail-counter" id="deck-rail-counter" aria-hidden="true">01 / 07</span>
+    <ul class="deck-rail-list">
+      <li><a class="deck-rail-link" href="#top" data-rail-view="top" aria-current="page"><span class="deck-rail-label">Trang chủ</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#maps" data-rail-view="maps"><span class="deck-rail-label">Bản đồ &amp; Chế độ</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#studio" data-rail-view="studio"><span class="deck-rail-label">Studio 3D</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#sens-tools" data-rail-view="sens-tools"><span class="deck-rail-label">Sens Tools</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#arsenal" data-rail-view="arsenal"><span class="deck-rail-label">Đặc vụ &amp; Skin</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#benchmark" data-rail-view="benchmark"><span class="deck-rail-label">Benchmark 3D</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+      <li><a class="deck-rail-link" href="#faq" data-rail-view="faq"><span class="deck-rail-label">Hỏi đáp</span><span class="deck-rail-pip" aria-hidden="true"></span></a></li>
+    </ul>
+  </nav>
 
   <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-caption">
     <div class="lightbox-bar">
@@ -807,109 +1158,6 @@
     </div>
     <div class="lightbox-stage">
       <img id="lightbox-img" src="./images/hero-sunset.png" alt="">
-    </div>
-  </dialog>
-
-  <dialog id="sys-check-dialog" class="lightbox syscheck-dialog" closedby="any" aria-labelledby="sys-check-title">
-    <div class="lightbox-bar">
-      <h2 class="lightbox-caption" id="sys-check-title">Kiểm Tra Cấu Hình Máy</h2>
-      <div class="lightbox-controls">
-        <button type="button" class="lightbox-btn lightbox-btn-close" id="syscheck-close" autofocus aria-label="Đóng kiểm tra cấu hình">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          <span>Đóng</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="syscheck-body">
-      <div class="syscheck-tabs" role="tablist" aria-label="Cách kiểm tra cấu hình">
-        <button type="button" class="syscheck-tab" role="tab" id="tab-syscheck-auto" data-syscheck-tab="auto" aria-controls="panel-syscheck-auto" aria-selected="true">Máy đang dùng</button>
-        <button type="button" class="syscheck-tab" role="tab" id="tab-syscheck-manual" data-syscheck-tab="manual" aria-controls="panel-syscheck-manual" aria-selected="false">Chọn máy ở nhà</button>
-      </div>
-
-      <div id="panel-syscheck-auto" class="syscheck-panel" data-syscheck-panel="auto" role="tabpanel" aria-labelledby="tab-syscheck-auto">
-        <div id="syscheck-verdict" class="syscheck-verdict" data-level="unknown" aria-live="polite">
-          <span id="syscheck-badge" class="syscheck-badge">Đang kiểm tra...</span>
-          <h3 id="syscheck-verdict-title">Đang đọc thông tin thiết bị</h3>
-          <p id="syscheck-verdict-desc"></p>
-        </div>
-
-        <div class="syscheck-grid">
-          <div class="syscheck-stat">
-            <small>Hệ điều hành</small>
-            <strong id="sc-os">—</strong>
-          </div>
-          <div class="syscheck-stat">
-            <small>Đồ họa 3D</small>
-            <strong id="sc-webgl">—</strong>
-          </div>
-          <div class="syscheck-stat">
-            <small>Card đồ họa</small>
-            <strong id="sc-gpu">—</strong>
-          </div>
-          <div class="syscheck-stat">
-            <small>CPU &amp; RAM (ước lượng)</small>
-            <strong id="sc-cpuram">—</strong>
-          </div>
-        </div>
-
-        <div id="syscheck-bench" class="syscheck-bench">
-          <div class="syscheck-bench-head">
-            <div>
-              <strong>Đo độ mượt 3D thực tế (~3 giây)</strong>
-              <p id="syscheck-bench-status">Chưa đo — bấm nút bên cạnh để chạy thử cảnh 3D nhẹ trong 3 giây.</p>
-            </div>
-            <button type="button" class="btn btn-sm btn-primary" id="syscheck-bench-btn">Đo Thử Độ Mượt 3D</button>
-          </div>
-          <div class="syscheck-bar" aria-hidden="true">
-            <div id="syscheck-bench-fill" class="syscheck-bar-fill"></div>
-          </div>
-          <canvas id="syscheck-canvas" class="syscheck-canvas" width="640" height="360" hidden></canvas>
-          <p id="syscheck-dual-note" class="syscheck-note" hidden>Lưu ý cho Laptop có 2 card đồ họa: một số trình duyệt mặc định dùng card tiết kiệm điện để đo nên điểm có thể thấp hơn khi chạy ứng dụng Vaim bằng card rời.</p>
-        </div>
-
-        <div class="syscheck-tips-box">
-          <h4>Gợi ý cài đặt và lưu ý trước khi tải</h4>
-          <ul id="syscheck-tips" class="syscheck-tips"></ul>
-        </div>
-
-        <div class="syscheck-foot">
-          <button type="button" class="btn btn-sm btn-primary" id="syscheck-rerun">Kiểm Tra Lại</button>
-        </div>
-      </div>
-
-      <div id="panel-syscheck-manual" class="syscheck-panel" data-syscheck-panel="manual" role="tabpanel" aria-labelledby="tab-syscheck-manual" hidden>
-        <p class="syscheck-manual-lead">Nếu bạn đang xem bằng điện thoại, máy Mac hoặc muốn kiểm tra nhanh giúp bạn bè, hãy chọn nhóm máy tính Windows bên dưới:</p>
-        <div class="syscheck-presets" role="group" aria-label="Chọn nhóm cấu hình máy tính">
-          <button type="button" class="syscheck-preset" data-syscheck-preset="gaming" aria-pressed="true">
-            <strong>PC / Laptop Gaming</strong>
-            <span>Có card đồ họa rời (GTX, RTX, RX...)</span>
-          </button>
-          <button type="button" class="syscheck-preset" data-syscheck-preset="office-new" aria-pressed="false">
-            <strong>Laptop văn phòng đời mới</strong>
-            <span>Core i5/i7, Ryzen 5/7 có đồ họa tích hợp mới</span>
-          </button>
-          <button type="button" class="syscheck-preset" data-syscheck-preset="office-old" aria-pressed="false">
-            <strong>Máy văn phòng cũ</strong>
-            <span>Không card rời, cấu hình cơ bản</span>
-          </button>
-          <button type="button" class="syscheck-preset" data-syscheck-preset="unsure" aria-pressed="false">
-            <strong>Chưa rõ cấu hình</strong>
-            <span>Không chắc máy mình dùng chip/card gì</span>
-          </button>
-        </div>
-
-        <div id="syscheck-manual-verdict" class="syscheck-verdict" data-level="great" aria-live="polite">
-          <span id="syscheck-manual-badge" class="syscheck-badge">Chạy Rất Mượt</span>
-          <h3 id="syscheck-manual-title"></h3>
-          <p id="syscheck-manual-desc"></p>
-        </div>
-
-        <div class="syscheck-tips-box">
-          <h4>Hướng dẫn tối ưu khuyến nghị</h4>
-          <ul id="syscheck-manual-tips" class="syscheck-tips"></ul>
-        </div>
-      </div>
     </div>
   </dialog>
 

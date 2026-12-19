@@ -2,57 +2,22 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/components.css';
-import { initSysCheck } from './sys-check.js';
+import './styles/deck.css';
+import './styles/benchmark.css';
+import { initBenchmarkView } from './sys-check.js';
 
-/* 1. Fallback Scroll Progress Indicator & Entry Reveals (only if native scroll-driven CSS is unsupported) */
+document.documentElement.classList.add('deck-mode');
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const scrollProgress = document.getElementById('scroll-progress');
 
-if (!CSS.supports('animation-timeline', 'scroll()') && !prefersReducedMotion.matches) {
-  const progressBar = document.querySelector('#scroll-progress');
-  const updateProgress = () => {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-    if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
-  };
-  updateProgress();
-  window.addEventListener('scroll', updateProgress, { passive: true });
-}
-
-if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)') && !prefersReducedMotion.matches) {
-  const reveals = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.12 }
-  );
-  for (const el of reveals) {
-    el.classList.add('reveal-pending');
-    io.observe(el);
-  }
-}
-
-/* 2. Responsive Navbar Toggle & Scroll Header Solidifier */
+/* 1. Responsive Navbar Toggle */
 const header = document.getElementById('top-header');
 const navToggle = document.getElementById('nav-toggle');
 const primaryNav = document.getElementById('primary-nav');
-const portalHero = document.getElementById('top');
-
-if (header && portalHero) {
-  const syncHeaderScroll = () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 40);
-  };
-  syncHeaderScroll();
-  window.addEventListener('scroll', syncHeaderScroll, { passive: true });
-}
+let closeNav = () => {};
 
 if (header && navToggle && primaryNav) {
-  const closeNav = (restoreFocus = false) => {
+  closeNav = (restoreFocus = false) => {
     if (!header.classList.contains('is-open')) return;
     header.classList.remove('is-open');
     navToggle.setAttribute('aria-expanded', 'false');
@@ -77,33 +42,11 @@ if (header && navToggle && primaryNav) {
   });
 }
 
-/* 2b. Main Feature Hub Tabs & Deep-Link Triggers */
-const hubTabs = document.querySelectorAll('[data-hub-tab]');
-const hubPanels = document.querySelectorAll('[data-hub-panel]');
-
-function activateHubTab(name) {
-  if (!name || !hubTabs.length) return;
-  for (const tab of hubTabs) {
-    tab.setAttribute('aria-selected', String(tab.dataset.hubTab === name));
-  }
-  for (const panel of hubPanels) {
-    panel.hidden = panel.dataset.hubPanel !== name;
-  }
-}
-
-for (const tab of hubTabs) {
-  tab.addEventListener('click', () => activateHubTab(tab.dataset.hubTab));
-}
-
-for (const trigger of document.querySelectorAll('[data-open-hub]')) {
-  trigger.addEventListener('click', () => activateHubTab(trigger.dataset.openHub));
-}
-
 /* 3. Interactive Map Inspector */
 const MAPS = [
   { id: 'ascent', name: 'Ascent', badge: 'Pre-aim & Retake', drills: 'A Main, Mid Market, B Site — Pre-aim & Retake', tech: 'Bản đồ 2 site tiêu chuẩn', desc: 'Luyện kiểm soát Mid, kiểm tra góc B Main / Market và Retake A Site từ Heaven hoặc Tree.' },
   { id: 'sunset', name: 'Sunset', badge: 'Anti-flash & Giữ Site', drills: 'Mid Top, Market, A/B Retake & Anti-flash', tech: 'Phản xạ Anti-flash & Giữ Site', desc: 'Bao gồm các bài Anti-flash từ đối thủ, kiểm tra cầu thang Mid và giữ B Site trước bot đẩy site.' },
-  { id: 'fracture', name: 'Fracture', badge: 'Mới • Có Zipline', drills: 'A Main, A Dish, B Arcade, Zipline — Pre-aim & Retake', tech: '2 hướng ép site & Dây đu (Zipline)', desc: 'Bản đồ mới bổ sung hỗ trợ dây đu (zipline) cắt ngang trung tâm, luyện phòng thủ hai hướng và clear góc đa tầng tại A Dish, B Tower.' },
+  { id: 'fracture', name: 'Fracture', badge: '2 Hướng • Có Zipline', drills: 'A Main, A Dish, B Arcade, Zipline — Pre-aim & Retake', tech: '2 hướng ép site & Dây đu (Zipline)', desc: 'Bản đồ hỗ trợ dây đu (zipline) cắt ngang trung tâm, luyện phòng thủ hai hướng và clear góc đa tầng tại A Dish, B Tower.' },
   { id: 'haven', name: 'Haven', badge: '3 Bombsite', drills: 'A Long, C Long Op, Mid Window', tech: '3 Bombsite & Góc bắn đường dài', desc: 'Luyện giữ góc xa với Operator tại A Long / C Long và xử lý những pha peek bất ngờ ở Mid Window.' },
   { id: 'bind', name: 'Bind', badge: 'Teleporter & Hookah', drills: 'A Short, Showers, Hookah, B Long', tech: 'Góc hẹp & Cổng dịch chuyển', desc: 'Tập clear từng góc hẹp tại Showers, Hookah, Lamps và phản xạ trade kill khi đẩy B Long hoặc A Short.' },
   { id: 'split', name: 'Split', badge: 'Có Zipline', drills: 'Mid Mail, A Ramp, B Heaven & Dây đu', tech: 'Chênh lệch độ cao & Dây đu (Zipline)', desc: 'Thực hành clear các góc chênh lệch độ cao tại A Ramp, Mid Mail và tương tác dây đu trong bản đồ.' },
@@ -340,7 +283,337 @@ if (lightbox && lbImg && lbCaption && lbCount) {
   });
 }
 
-initSysCheck({ closeTopLayer });
+/* 8. Full-Viewport SPA Deck Router & Scroll-to-Switch-Section Engine */
+const HOME_TITLE = document.title;
+const DECK_VIEWS = [
+  { id: 'top', hash: '#top', title: HOME_TITLE, headingId: 'heading-top' },
+  { id: 'maps', hash: '#maps', title: 'Bản Đồ & Chế Độ — Vaim', headingId: 'heading-maps' },
+  { id: 'studio', hash: '#studio', title: 'Studio 3D & Hành Vi Bot — Vaim', headingId: 'heading-studio' },
+  { id: 'sens-tools', hash: '#sens-tools', title: 'Tối Ưu, Offline & Sens Tools — Vaim', headingId: 'heading-sens-tools' },
+  { id: 'arsenal', hash: '#arsenal', title: 'Đặc Vụ & Kho Skin, Gun Buddies — Vaim', headingId: 'heading-arsenal' },
+  { id: 'benchmark', hash: '#benchmark', title: 'Kiểm Tra Cấu Hình & Benchmark 3D — Vaim', headingId: 'bench-heading' },
+  { id: 'faq', hash: '#faq', title: 'Hỏi Đáp & Tải Về — Vaim', headingId: 'heading-faq' },
+];
+
+const HASH_ALIASES = new Map([
+  ['', 'top'],
+  ['#', 'top'],
+  ['#top', 'top'],
+  ['#home', 'top'],
+  ['#maps', 'maps'],
+  ['#features', 'maps'],
+  ['#ban-do', 'maps'],
+  ['#studio', 'studio'],
+  ['#studio-3d', 'studio'],
+  ['#sens-tools', 'sens-tools'],
+  ['#setup', 'sens-tools'],
+  ['#sens', 'sens-tools'],
+  ['#arsenal', 'arsenal'],
+  ['#agents', 'arsenal'],
+  ['#dac-vu', 'arsenal'],
+  ['#benchmark', 'benchmark'],
+  ['#kiem-tra-cau-hinh', 'benchmark'],
+  ['#faq', 'faq'],
+  ['#hoi-dap', 'faq'],
+]);
+
+const viewEls = new Map();
+for (const v of DECK_VIEWS) {
+  const el = document.getElementById(`view-${v.id}`);
+  if (el) viewEls.set(v.id, el);
+}
+
+const navLinks = [...document.querySelectorAll('[data-nav-view]')];
+const railLinks = [...document.querySelectorAll('[data-rail-view]')];
+const railCounter = document.getElementById('deck-rail-counter');
+const mainStage = document.getElementById('main-content');
+const benchmarkView = initBenchmarkView();
+
+let currentViewId = null;
+let lastInternalScrollAt = 0;
+let transitionLockedUntil = 0;
+let wheelAcc = 0;
+let lastWheelAt = 0;
+let fallbackAnimTimer = 0;
+
+for (const el of viewEls.values()) {
+  el.addEventListener('scroll', () => {
+    lastInternalScrollAt = performance.now();
+  }, { passive: true });
+}
+
+function getViewIndex(id) {
+  return DECK_VIEWS.findIndex((v) => v.id === id);
+}
+
+function resolveViewFromHash(hash) {
+  if (!hash || typeof hash !== 'string') return 'top';
+  const norm = hash.trim().toLowerCase();
+  return HASH_ALIASES.get(norm) || null;
+}
+
+function navigateTo(targetId, { updateHash = true, replaceHash = false, useTransition = true, direction = null } = {}) {
+  const safeId = viewEls.has(targetId) ? targetId : 'top';
+  const nextIdx = getViewIndex(safeId);
+  const view = DECK_VIEWS[nextIdx];
+  if (!view) return;
+
+  if (currentViewId === safeId) {
+    const activeEl = viewEls.get(safeId);
+    if (activeEl && activeEl.scrollTop > 4) {
+      activeEl.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+    }
+    return;
+  }
+
+  const prevIdx = getViewIndex(currentViewId);
+  const dir = direction || (prevIdx === -1 || nextIdx >= prevIdx ? 'next' : 'prev');
+  document.documentElement.dataset.deckDir = dir;
+
+  const commitDomSwap = () => {
+    if (lightbox?.open) lightbox.close();
+    closeNav();
+
+    if (currentViewId === 'benchmark') {
+      benchmarkView.leave();
+    }
+
+    for (const [id, el] of viewEls) {
+      if (id === safeId) {
+        el.hidden = false;
+        el.inert = false;
+        el.classList.remove('is-inactive');
+        el.scrollTop = 0;
+      } else {
+        el.classList.add('is-inactive');
+        el.classList.remove('is-entering-next', 'is-entering-prev');
+        el.hidden = true;
+        el.inert = true;
+      }
+    }
+
+    currentViewId = safeId;
+    document.body.dataset.view = safeId;
+    document.title = view.title;
+
+    if (header) {
+      header.classList.toggle('is-scrolled', safeId !== 'top');
+    }
+
+    if (scrollProgress) {
+      scrollProgress.style.transform = `scaleX(${(nextIdx + 1) / DECK_VIEWS.length})`;
+    }
+
+    for (const link of navLinks) {
+      if (link.dataset.navView === safeId) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+
+    for (const link of railLinks) {
+      if (link.dataset.railView === safeId) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+
+    if (railCounter) {
+      const cur = String(nextIdx + 1).padStart(2, '0');
+      const tot = String(DECK_VIEWS.length).padStart(2, '0');
+      railCounter.textContent = `${cur} / ${tot}`;
+    }
+
+    if (safeId === 'benchmark') {
+      benchmarkView.enter();
+    } else if (prevIdx !== -1) {
+      document.getElementById(view.headingId)?.focus({ preventScroll: true });
+    }
+  };
+
+  const canAnimate = useTransition && prevIdx !== -1 && !prefersReducedMotion.matches;
+  if (canAnimate && typeof document.startViewTransition === 'function') {
+    try {
+      const vt = document.startViewTransition(() => commitDomSwap());
+      vt.finished?.catch?.(() => {});
+    } catch {
+      commitDomSwap();
+    }
+  } else {
+    commitDomSwap();
+    if (canAnimate) {
+      const enteringEl = viewEls.get(safeId);
+      if (enteringEl) {
+        enteringEl.classList.remove('is-entering-next', 'is-entering-prev');
+        void enteringEl.offsetWidth;
+        enteringEl.classList.add(`is-entering-${dir}`);
+        clearTimeout(fallbackAnimTimer);
+        fallbackAnimTimer = setTimeout(() => {
+          enteringEl.classList.remove('is-entering-next', 'is-entering-prev');
+        }, 300);
+      }
+    }
+  }
+
+  if (updateHash && window.location.hash !== view.hash) {
+    if (replaceHash) history.replaceState(null, '', view.hash);
+    else history.pushState(null, '', view.hash);
+  }
+}
+
+/* Intercept internal #link clicks to keep deck transitions smooth */
+document.addEventListener('click', (event) => {
+  const anchor = event.target.closest('a[href^="#"]');
+  if (!anchor) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const href = anchor.getAttribute('href') || '';
+  if (href === '#main-content') return;
+  const resolved = resolveViewFromHash(href);
+  if (!resolved) return;
+  event.preventDefault();
+  navigateTo(resolved);
+});
+
+window.addEventListener('hashchange', () => {
+  const resolved = resolveViewFromHash(window.location.hash);
+  if (resolved) navigateTo(resolved, { updateHash: false, useTransition: true });
+});
+
+window.addEventListener('popstate', () => {
+  const resolved = resolveViewFromHash(window.location.hash);
+  if (resolved) navigateTo(resolved, { updateHash: false, useTransition: true });
+});
+
+function stepDeck(delta) {
+  const idx = getViewIndex(currentViewId);
+  if (idx === -1) return false;
+  const nextIdx = idx + delta;
+  if (nextIdx < 0 || nextIdx >= DECK_VIEWS.length) return false;
+  const now = performance.now();
+  transitionLockedUntil = now + 650;
+  wheelAcc = 0;
+  navigateTo(DECK_VIEWS[nextIdx].id, { direction: delta > 0 ? 'next' : 'prev' });
+  return true;
+}
+
+/* Wheel Scroll-to-Switch-Section Controller */
+window.addEventListener('wheel', (event) => {
+  if (event.ctrlKey) return;
+  if (lightbox?.open || header?.classList.contains('is-open')) return;
+  if (event.target.closest?.('input, textarea, select')) return;
+  if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+
+  const activeEl = viewEls.get(currentViewId);
+  if (!activeEl) return;
+
+  const now = performance.now();
+  if (now < transitionLockedUntil) {
+    event.preventDefault();
+    return;
+  }
+
+  const dy = event.deltaMode === 1
+    ? event.deltaY * 32
+    : (event.deltaMode === 2 ? event.deltaY * window.innerHeight : event.deltaY);
+  if (dy === 0) return;
+
+  const canScroll = activeEl.scrollHeight > activeEl.clientHeight + 4;
+  const atTop = activeEl.scrollTop <= 2;
+  const atBottom = activeEl.scrollTop + activeEl.clientHeight >= activeEl.scrollHeight - 2;
+  const idx = getViewIndex(currentViewId);
+
+  if (dy > 0) {
+    if (canScroll && !atBottom) {
+      wheelAcc = 0;
+      return;
+    }
+    if (idx === DECK_VIEWS.length - 1) return;
+    if (canScroll && now - lastInternalScrollAt < 180) {
+      event.preventDefault();
+      wheelAcc = 0;
+      return;
+    }
+    event.preventDefault();
+    if (now - lastWheelAt > 160 || wheelAcc < 0) wheelAcc = 0;
+    wheelAcc += dy;
+    lastWheelAt = now;
+    if (wheelAcc >= 35) stepDeck(1);
+  } else {
+    if (canScroll && !atTop) {
+      wheelAcc = 0;
+      return;
+    }
+    if (idx === 0) return;
+    if (canScroll && now - lastInternalScrollAt < 180) {
+      event.preventDefault();
+      wheelAcc = 0;
+      return;
+    }
+    event.preventDefault();
+    if (now - lastWheelAt > 160 || wheelAcc > 0) wheelAcc = 0;
+    wheelAcc += dy;
+    lastWheelAt = now;
+    if (wheelAcc <= -35) stepDeck(-1);
+  }
+}, { passive: false });
+
+/* Touch Swipe Controller */
+if (mainStage) {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchAtTop = false;
+  let touchAtBottom = false;
+
+  mainStage.addEventListener('touchstart', (event) => {
+    const t = event.touches?.[0];
+    const activeEl = viewEls.get(currentViewId);
+    if (!t || !activeEl) return;
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    const canScroll = activeEl.scrollHeight > activeEl.clientHeight + 4;
+    touchAtTop = !canScroll || activeEl.scrollTop <= 2;
+    touchAtBottom = !canScroll || activeEl.scrollTop + activeEl.clientHeight >= activeEl.scrollHeight - 2;
+  }, { passive: true });
+
+  mainStage.addEventListener('touchend', (event) => {
+    if (lightbox?.open || header?.classList.contains('is-open')) return;
+    if (performance.now() < transitionLockedUntil) return;
+    const t = event.changedTouches?.[0];
+    if (!t) return;
+    const dx = touchStartX - t.clientX;
+    const dy = touchStartY - t.clientY;
+    if (Math.abs(dy) < 64 || Math.abs(dy) <= Math.abs(dx) * 1.5) return;
+    if (dy > 0 && touchAtBottom) stepDeck(1);
+    else if (dy < 0 && touchAtTop) stepDeck(-1);
+  }, { passive: true });
+}
+
+/* Keyboard Deck Shortcuts */
+document.addEventListener('keydown', (event) => {
+  if (lightbox?.open || header?.classList.contains('is-open')) return;
+  if (event.target.closest?.('input, textarea, select')) return;
+
+  if (event.altKey && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    event.preventDefault();
+    stepDeck(event.key === 'ArrowDown' ? 1 : -1);
+    return;
+  }
+
+  const activeEl = viewEls.get(currentViewId);
+  if (!activeEl) return;
+  const canScroll = activeEl.scrollHeight > activeEl.clientHeight + 4;
+  const atTop = !canScroll || activeEl.scrollTop <= 2;
+  const atBottom = !canScroll || activeEl.scrollTop + activeEl.clientHeight >= activeEl.scrollHeight - 2;
+
+  if (event.key === 'PageDown' && atBottom) {
+    event.preventDefault();
+    stepDeck(1);
+  } else if (event.key === 'PageUp' && atTop) {
+    event.preventDefault();
+    stepDeck(-1);
+  }
+});
+
+/* Initial Route */
+const initialView = resolveViewFromHash(window.location.hash) || 'top';
+const shouldNormalizeHash = Boolean(window.location.hash) && window.location.hash !== `#${initialView}`;
+navigateTo(initialView, { updateHash: shouldNormalizeHash, replaceHash: true, useTransition: false });
 
 /* 8. Interactive VALORANT Agent Select Stage */
 const AGENTS = [
@@ -410,6 +683,18 @@ const AGENTS = [
     abilities: [
       { title: 'Blast Pack', desc: 'Tăng độ cơ động trên không để vào site hoặc vượt chướng ngại.' },
       { title: 'Showstopper', desc: 'Tung hỏa tiễn góc cao mô phỏng tình huống áp lực mạnh.' },
+    ],
+  },
+  {
+    id: 'cypher',
+    name: 'Cypher',
+    role: 'Sentinel',
+    img: './images/cypher.webp',
+    summary: 'Đặc vụ phòng thủ và kiểm soát thông tin với bộ bẫy dây, lồng khói và camera quan sát.',
+    abilities: [
+      { title: 'Trapwire', desc: 'Đặt bẫy dây chặn đường đẩy và phát hiện đối thủ đi qua góc.' },
+      { title: 'Cyber Cage', desc: 'Kích hoạt lồng khói chắn tầm nhìn để giữ site hoặc đổi góc.' },
+      { title: 'Spycam', desc: 'Gắn camera theo dõi thông tin từ xa trong các bài tập phòng thủ.' },
     ],
   },
 ];

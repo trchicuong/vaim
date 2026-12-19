@@ -160,71 +160,11 @@ code {
   transform-origin: 0 50%;
   transform: scaleX(0);
   pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-tactical);
 }
 
 @media (prefers-reduced-motion: reduce) {
   #scroll-progress {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    @keyframes grow-progress {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-
-    #scroll-progress {
-      animation: grow-progress auto linear;
-      animation-timeline: scroll();
-    }
-  }
-}
-
-/* Scroll Entry Reveal */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes reveal-enter {
-      from {
-        opacity: 0;
-        transform: translateY(var(--space-4));
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .reveal {
-      animation: reveal-enter auto var(--ease-tactical) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 24%;
-    }
-  }
-}
-
-.reveal.reveal-pending {
-  opacity: 0;
-  transform: translateY(var(--space-4));
-  transition:
-    opacity var(--dur-base) var(--ease-tactical),
-    transform var(--dur-base) var(--ease-tactical);
-}
-
-.reveal.reveal-pending.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal.reveal-pending {
-    opacity: 1;
-    transform: none;
     transition: none;
   }
 }
