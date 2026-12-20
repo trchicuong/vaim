@@ -685,18 +685,6 @@ const AGENTS = [
       { title: 'Showstopper', desc: 'Tung hỏa tiễn góc cao mô phỏng tình huống áp lực mạnh.' },
     ],
   },
-  {
-    id: 'cypher',
-    name: 'Cypher',
-    role: 'Sentinel',
-    img: './images/cypher.webp',
-    summary: 'Đặc vụ phòng thủ và kiểm soát thông tin với bộ bẫy dây, lồng khói và camera quan sát.',
-    abilities: [
-      { title: 'Trapwire', desc: 'Đặt bẫy dây chặn đường đẩy và phát hiện đối thủ đi qua góc.' },
-      { title: 'Cyber Cage', desc: 'Kích hoạt lồng khói chắn tầm nhìn để giữ site hoặc đổi góc.' },
-      { title: 'Spycam', desc: 'Gắn camera theo dõi thông tin từ xa trong các bài tập phòng thủ.' },
-    ],
-  },
 ];
 
 const agentRoster = document.getElementById('agent-roster');
