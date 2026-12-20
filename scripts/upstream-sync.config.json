@@ -25,6 +25,8 @@
     "README.md",
     "LICENSE",
     "docs/",
+    "workshop/",
+    "landing/",
     ".gitignore",
     ".gitattributes",
     ".editorconfig",
@@ -78,7 +80,28 @@
     "app/auto-equip-setting.js",
     "app/native-round.js",
     "app/native-round-ui.js",
-    "app/native-video-setting.js"
+    "app/native-video-setting.js",
+    "app/skip-death-setting.js",
+    "app/studio-rebuild.mjs"
+  ],
+  "overlaidFiles": [
+    "app/package.json",
+    "app/main.js",
+    "app/preload.js",
+    "app/theme-esports.css",
+    "app/agent-picker.js",
+    "app/collection.js",
+    "app/leaderboards.js",
+    "app/movement-hud.js",
+    "app/video-settings.js",
+    "app/studio/drill.js",
+    "app/studio/studio.js",
+    "app/site/local/native-game-bridge.mjs",
+    "app/site/local/threaded-game-bridge.mjs",
+    "app/site/local/neon-kit.mjs",
+    "app/site/aim-viewmodel/buddy-preview.mjs",
+    "app/site/aim-ui/scenario-loading.mjs",
+    "app/i18n/runtime.js"
   ],
   "scopes": {
     "assets": ["app/site/", "base/", "site_meta.json"],
@@ -94,7 +117,6 @@
     "app": ["app/package.json", "app/*.js", "app/*.cjs", "app/*.css"],
     "scripts": [
       "scripts/build-scenarios.mjs",
-      "scripts/test-release-updates.cjs",
       "scripts/test-valorant-import.cjs"
     ]
   }

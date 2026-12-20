@@ -247,6 +247,16 @@ if (!/const LANG_CODES = \["vi",/.test(mainJs)) fail("I18N", 'app/main.js LANG_C
 if (!/let c = "vi";/.test(mainJs) || !mainJs.includes('localStorage.getItem("aim-ui-lang")')) {
   fail("I18N", 'app/main.js LANG_HEAD must default to "vi"');
 }
+if (!mainJs.includes('localStorage.getItem("al-hall-theme-v1") === "light"')) {
+  fail("CONFIG", 'app/main.js LANG_HEAD must reset al-hall-theme-v1 from "light" to "dark"');
+}
+const themeEsportsCss = readUtf8("app/theme-esports.css");
+if (!themeEsportsCss.includes("force-dark-settings-v1")) {
+  fail("CONFIG", "app/theme-esports.css missing force-dark-settings-v1 .hall-light override");
+}
+if (themeEsportsCss.includes(".es-shotgraph-seg button.is-on { background: #ff4655;")) {
+  fail("CONFIG", "app/theme-esports.css .es-shotgraph-seg must match .hall-choice-options style");
+}
 if (!mainJs.includes('path.join(app.getPath("appData"), "Vaim")')) fail("BRAND", 'app/main.js userData must be "Vaim"');
 const workshopApiOnline = String(VAIM.workshopApiOnline || "").trim().replace(/\/$/, "");
 const discordClientId = String(VAIM.discordClientId || "").trim();
@@ -353,6 +363,8 @@ if (!fs.existsSync(path.join(ROOT, "scripts/build-update-pack.mjs"))) {
 }
 
 for (const protectedFile of [
+  "workshop/",
+  "landing/",
   "app/build/installer.nsh",
   "app/release-updates.js",
   "app/release-updates-ui.js",
@@ -389,9 +401,11 @@ for (const orphan of [
   "app/native-round.js",
   "app/native-round-ui.js",
   "app/native-video-setting.js",
+  "app/skip-death-setting.js",
+  "app/studio-rebuild.mjs",
 ]) {
   if (fs.existsSync(path.join(ROOT, orphan))) {
-    fail("CONFIG", `Unused Native C++/skin-updater artifact should be removed: ${orphan}`);
+    fail("CONFIG", `Unused upstream artifact should be removed: ${orphan}`);
   }
 }
 if (!Array.isArray(CONFIG.ignoredUpstreamPaths)) {
@@ -415,7 +429,57 @@ if (fs.existsSync(path.join(ROOT, "app/patch-apply.cjs"))) {
   }
 }
 
-const themeCss = readUtf8("app/theme-esports.css");
+  if (/id:\s*"cypher"|v\s*===\s*"cypher"/i.test(readUtf8("app/agent-picker.js"))) {
+    fail("CONFIG", "app/agent-picker.js must gate Cypher out on WebGL2 standalone while hiding [data-kb-group=\"cypher\"]");
+  }
+  if (!readUtf8("app/agent-picker.js").includes('data-kb-group=\\"cypher\\"')) {
+    fail("CONFIG", "app/agent-picker.js must hide Cypher's Controls tab via [data-kb-group=\"cypher\"]");
+  }
+  if (/'cypher'/.test(readUtf8("app/site/local/neon-kit.mjs"))) {
+    fail("CONFIG", "app/site/local/neon-kit.mjs pickedAgent must not allow 'cypher' on WebGL2 standalone");
+  }
+  if (/LOCK_AGENTS = \[[^\]]*"cypher"/.test(readUtf8("app/studio/drill.js"))) {
+    fail("CONFIG", "app/studio/drill.js LOCK_AGENTS must not include 'cypher' on WebGL2 standalone");
+  }
+  if (!/^\s*bait:\s*'/m.test(readUtf8("app/studio/studio.js"))) {
+    fail("CONFIG", "app/studio/studio.js ICON must define bait icon to prevent 'undefined' in toolbar");
+  }
+  if (!readUtf8("app/i18n/runtime.js").includes("àáảãạăằắẳẵặâầấẩẫậđ")) {
+    fail("I18N", "app/i18n/runtime.js must detect Vietnamese diacritics as already-translated in multi-sentence lookup");
+  }
+  // v1.2.1 WebGL2 production hardening guards
+  if (!mainJs.includes("NATIVE_ONLY_HIDE_CSS") || !mainJs.includes('[data-setting="nvidiaReflex"]') || !mainJs.includes('[data-setting="rawInputBuffer"]') || !mainJs.includes('[data-setting="scrollWeaponSwitch"]')) {
+    fail("CONFIG", "app/main.js must hide unsupported settings (nvidiaReflex, rawInputBuffer, scrollWeaponSwitch)");
+  }
+  if (preloadJs.includes('ipcRenderer.send("aim:shell:vsync"')) {
+    fail("CONFIG", "app/preload.js must not send unhandled aim:shell:vsync IPC");
+  }
+  if (!readUtf8("app/movement-hud.js").includes("const MOVE_HUD_ENABLED = true;")) {
+    fail("CONFIG", "app/movement-hud.js must enable MOVE_HUD_ENABLED on WebGL2");
+  }
+  if (!readUtf8("app/leaderboards.js").includes("window.__aimDesktop?.native && r?.run")) {
+    fail("CONFIG", "app/leaderboards.js must gate Watch replay button behind window.__aimDesktop?.native");
+  }
+  const collectionJs = readUtf8("app/collection.js");
+  if (/prelude-vandal-(green|white|blue)/.test(collectionJs)) {
+    fail("CONFIG", "app/collection.js must not expose unsupported Prelude chroma variants");
+  }
+  const drillJs = readUtf8("app/studio/drill.js");
+  if (/SMOKE_AGENTS\s*=\s*\[[^\]]*"cypher"/.test(drillJs)) {
+    fail("CONFIG", "app/studio/drill.js SMOKE_AGENTS must exclude 'cypher' on WebGL2");
+  }
+  if (!drillJs.includes("doc.rules.playerAgent = round.lockAgent;") || !drillJs.includes("const trackDamage = 0;")) {
+    fail("CONFIG", "app/studio/drill.js must emit playerAgent for lockAgent and clamp trackDamage = 0 on WebGL2");
+  }
+  const studioJs = readUtf8("app/studio/studio.js");
+  if (!studioJs.includes('Object.entries(MOVES).filter(([move]) => move !== "bait")') || studioJs.includes('["crosshair", "When I aim at a bot"]')) {
+    fail("CONFIG", "app/studio/studio.js must gate out unsupported Baiter/crosshairTrigger creation UI");
+  }
+  if (!readUtf8("app/site/local/threaded-game-bridge.mjs").includes("s.agent='omen'")) {
+    fail("CONFIG", "app/site/local/threaded-game-bridge.mjs must enforce lockAgent and sanitize cypher smokes to omen");
+  }
+
+  const themeCss = readUtf8("app/theme-esports.css");
 if (!themeCss.includes('html[data-aim-lang="vi"]') || !themeCss.includes(VAIM.footerText)) {
   fail("BRAND", "app/theme-esports.css missing Vietnamese heading rule or Vaim footer token");
 }
@@ -437,6 +501,7 @@ strayTargets.push(
   "app/studio/studio.js",
   "base/next/js/De9yqluI.js",
   "base/_assets/r20261021-1/next/js/De9yqluI.js",
+  "app/site/aim-ui/scenario-loading.mjs",
   "app/site/next/js/ChJ6FlD4.js",
   "app/site/next/js/Dc2Dm9E6.js",
   "app/site/next/js/index.uPZ7wDgX.js",

@@ -60,9 +60,6 @@
       /* prelude-vandal-v1 prelude-chromas-v1: the web 3D shows one Prelude model; the native round
          plays each chroma (es-prelude-chroma). */
       { id: "prelude-vandal", name: "Prelude to Chaos Vandal", family: "prelude-vandal", swatch: "#fb2d1f", variant: "Standard" },
-      { id: "prelude-vandal-green", name: "Prelude to Chaos Vandal", family: "prelude-vandal", swatch: "#36e07a", variant: "Green" },
-      { id: "prelude-vandal-white", name: "Prelude to Chaos Vandal", family: "prelude-vandal", swatch: "#e6f2c8", variant: "White" },
-      { id: "prelude-vandal-blue", name: "Prelude to Chaos Vandal", family: "prelude-vandal", swatch: "#4a5cf0", variant: "Blue" },
     ] },
     { id: "phantom", label: "Phantom", key: "es-phantom-skin", global: "__aimPhantomSkin", fallback: "blastx-phantom", skins: [
       { id: "default", name: "Phantom" },

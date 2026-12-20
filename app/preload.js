@@ -108,6 +108,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     coachRank: (code, on) => ipcRenderer.invoke("aim:workshop:coachRank", code, on), // coach-tools-v1
     mine: () => ipcRenderer.invoke("aim:workshop:mine"),
     update: (code, target, form) => ipcRenderer.invoke("aim:workshop:update", code, target, form ?? null),
+    copyToStudio: (code) => ipcRenderer.invoke("aim:workshop:copyToStudio", code), // copy-drills-v1
     editInStudio: (code) => ipcRenderer.invoke("aim:workshop:editInStudio", code), // studio-source-v1
     own: (code, action, value) => ipcRenderer.invoke("aim:workshop:own", code, action, value ?? null),
     pending: () => ipcRenderer.invoke("aim:workshop:pending"),
@@ -132,7 +133,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
   },
   } : {}),
   // Desktop frame settings (window.aimDesktop below); see main.js.
-  setVsync: (on) => ipcRenderer.send("aim:shell:vsync", on === true),
+  setVsync: () => {},
   // Slow-frame report for the round that just ended (frame-log.js).
   frameLog: (report) => ipcRenderer.send("aim:frame-log", report),
   logPreparationError: (report) => ipcRenderer.invoke("aim:preparation:error", report),

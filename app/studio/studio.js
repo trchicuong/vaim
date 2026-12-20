@@ -12,7 +12,7 @@ import {
   MIRROR_DELAY, MIRROR_REACH, HUNTER_HOLD, HUNTER_JIGGLE, HUNTER_PEEK, hunterMarks, hunterStopOf, hunterPreviewTrack, hunter2PreviewTrack, isHunter2, hunter2Parts, toHunter2, H2_MOVES, H2_AFTER, H2_FIGHTS, H2_MAX_DOTS, H2_MAX_VIAS, HUNTER_PREVIEW_HZ, HUNTER_POSES, HUNTER_JIGGLE_PEEKS,
   PLAYBACKS, RECORD_SECONDS, copycatFrames, copycatAt, copycatSmokes, trackFromTake, compileRecording,
   cutTrack, trimRange, TRIM_MIN,
-  canRandomSpot, usesOwnDispatcher, FLASH_CHANCES, flashWays, hasZone, zoneCorners, ZONE_MOVES, zoneCenter, zoneTurn, zoneTurnHandle, zoneTurnToward, tradeTarget, stuckTradeRings, autoTradesOn, autoTradeBot,zoneOnWall, dotSpotFields,
+  canRandomSpot, usesOwnDispatcher, flashChance, flashWays, hasZone, zoneCorners, ZONE_MOVES, zoneCenter, zoneTurn, zoneTurnHandle, zoneTurnToward, tradeTarget, stuckTradeRings, autoTradesOn, autoTradeBot,zoneOnWall, dotSpotFields,
   wavePlans, waveList, waveName, wavePlays, inWaves, newId,
   botWallHits, strafeRoom, strafeAxis, fixedYaw,
   isDot, dotRadius, dotHeight, dotColor, DOT_HEIGHT, DOT_MAX_HEIGHT, TARGET_SIZES, newDot, dotWallSnap,
@@ -66,6 +66,7 @@ const ICON = {
   still: '<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/>',
   strafe: '<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M12 15l-2.5 6M12 15l2.5 6M2 12h5M4 10l-2 2 2 2M22 12h-5M20 10l2 2-2 2"/>',
   peek: '<path d="M3 3v18h7V3z" fill="currentColor" fill-opacity=".25"/><circle cx="16" cy="6" r="2.4"/><path d="M16 9v6M16 15l-2 5M16 15l2 5M13 11h6"/>',
+  bait: '<circle cx="8" cy="6" r="2.2"/><path d="M8 8.2v6M8 14.2l-2 5.5M8 14.2l2 5.5M5.5 10.5h5"/><circle cx="17" cy="11" r="3" stroke-dasharray="2 1.5"/><path d="M17 6v2M17 14v2M12 11h2M20 11h2"/>',
   cross: '<circle cx="8" cy="5" r="2.4"/><path d="M8 8v6M8 14l-2 6M8 14l3 5M5 10h6M14 12h8M19 9l3 3-3 3"/>',
   patrol: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8" stroke-dasharray="2 2.5"/>',
   copycat: '<circle cx="7" cy="5" r="2.2"/><path d="M7 8v6M7 14l-2 6M7 14l2 6M4 10h6"/><circle cx="17" cy="5" r="2.2" stroke-dasharray="1.5 1.5"/><path d="M17 8v6M17 14l-2 6M17 14l2 6M14 10h6" stroke-dasharray="1.5 1.5"/>',
@@ -112,11 +113,11 @@ const ICON = {
 };
 const ic = (name, cls) => svg(ICON[name], cls);
 
-function toast(text, bad = false) {
+function toast(text, bad = false, ms = bad ? 5200 : 2600) {
   document.querySelector(".toast")?.remove();
   const t = h("div", { class: "toast" + (bad ? " bad" : ""), role: "status" }, text);
   document.body.append(t);
-  setTimeout(() => t.remove(), bad ? 5200 : 2600);
+  setTimeout(() => t.remove(), ms);
 }
 
 // wide: room for more than three buttons in one row.
@@ -545,7 +546,7 @@ const workshopReason = (error, fallback) =>
 // publish-form-v1 (3 Dec 2026): it also asks for the drill's name (required) and a description (optional), and the
 // picture is optional ("No picture" = the card shows the map picture). Resolves { title, description, cover } or null.
 // coach-tools-v1 (18 Dec 2026): coaches (and the moderator) can instead replace one of their published drills in place
-// (same code, likes and picture; no review; its leaderboard starts over). Resolves { ..., target } then.
+// (same code, likes and picture; no review; its leaderboard stays). Resolves { ..., target } then.
 function publishBox(entry, user) {
   const author = user?.name || "Creator";
   return new Promise((resolve) => {
@@ -590,7 +591,8 @@ function publishBox(entry, user) {
       aboutHint();
       what.textContent = mode === "own" ? "Your picture." : mode === "none" ? (updating ? "Keeps the drill's current picture." : "No picture: the card shows the map picture.") : "Made from your drill: the map at head height, bots and routes.";
       opts.lastElementChild.textContent = updating ? "Keep picture" : "No picture";
-      sub.textContent = updating ? "Replaces the published drill right away, no review. Players get the new version; its leaderboard starts over."
+      sub.textContent = updating ? "Replaces the published drill right away, no review. Players get the new version; its leaderboard stays."
+          + (entry.drill?.rebuilt ? " This copy was rebuilt from the published drill: play it once before you update." : "")
         : `A moderator checks it before anyone else can see it. Once approved, it is public with your Discord display name (${author}) as the author.`;
       if (cover) { img.src = cover.url; img.hidden = false; note.hidden = true; }
       else { img.hidden = true; note.hidden = false; note.textContent = mode === "none" ? (updating ? "Current picture" : "Map picture") : busy ? "Making the card picture…" : "The picture could not be made. Pick your own or none."; }
@@ -630,9 +632,22 @@ function publishBox(entry, user) {
       .finally(() => { busy = false; show(); });
   });
 }
+// copy-drills-v1: what plays in a drill, as a short number. Its name, description and bookkeeping don't count as a change.
+function copyPrint(drill) {
+  const { name, note, code, basedOn, rebuilt, compiled, ...plays } = drill;
+  const text = JSON.stringify(plays);
+  let a = 5381, b = 52711;
+  for (let i = 0; i < text.length; i++) { a = (a * 33) ^ text.charCodeAt(i); b = (b * 31) ^ text.charCodeAt(i); }
+  return `${text.length}-${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
+}
 let publishing = false; // one Publish at a time: a second click must not open a second sign-in or upload
 async function publishDrill(entry) {
   if (!workshop || publishing) return;
+  const from = entry.drill?.basedOn;
+  if (from && (!from.print || from.print === copyPrint(entry.drill))) {
+    toast("Change something in this copy before you publish it.", true);
+    return;
+  }
   publishing = true;
   try {
     const status = await workshop.status();
@@ -650,7 +665,7 @@ async function publishDrill(entry) {
       return;
     }
     const result = ok.target // coach-tools-v1: replace a published drill in place
-      ? { ...(await workshop.update(entry.code, ok.target, { title: ok.title, description: ok.description || null })), shareCode: ok.target, message: "Updated. Players get the new version now; its leaderboard starts over." }
+      ? { ...(await workshop.update(entry.code, ok.target, { title: ok.title, description: ok.description || null })), shareCode: ok.target, message: "Updated. Players get the new version now; its leaderboard stays." }
       : await workshop.publish(entry.code, { title: ok.title, description: ok.description }); // publish-form-v1
     let note = result.message || "Submitted for review.";
     // publish-cover-v1: the card picture goes up right after the drill (same upload as the creator's Change picture)
@@ -814,6 +829,9 @@ async function openDrill(drill, fresh = false) {
   buildEditor();
   if (onMap()) await loadPlace();
   if (revision !== screenRevision || S.screen !== 'editor') return;
+  if (S.drill.rebuilt && onMap() && S.map) landRebuilt();
+  // copy-drills-v1: what the copy of someone's drill looked like before any change (Publish needs a change)
+  if (S.drill.basedOn && !S.drill.basedOn.print) { S.drill.basedOn.print = copyPrint(S.drill); S.saved = JSON.stringify(S.drill); updateTop(); }
   fitView();
   // On a map, put the start on a real floor once the floors are known.
   if (onMap() && S.map && fresh) {
@@ -823,6 +841,22 @@ async function openDrill(drill, fresh = false) {
   renderSide();
   draw();
   maybeCoach();
+}
+
+// recover-drills-v1: a drill rebuilt from the published one knows how high everything is, but not which floor that was
+// counted from. On the map's own floors: the same height, as floor + height above it.
+function landRebuilt() {
+  const land = (thing, key, down, skip) => {
+    const top = (thing.y || 0) + (thing[key] || 0), floor = floorAt(thing.x, thing.z, top - down, skip);
+    if (floor === null || floor > top + 0.02) return;
+    thing.y = floor; thing[key] = Math.max(0, Math.round((top - floor) * 1000) / 1000);
+  };
+  for (const it of S.drill.items) {
+    if (isDot(it)) for (const spot of [it, ...(it.spots || [])]) land(spot, "dotHeight", 1.6);
+    else if (it.kind === "targets") land(it, "lift", 1.6);
+    else if (it.kind === "smoke") land(it, "height", 0);
+    else if (it.kind === "block") land(it, it.wall || it.shape === "holddot" ? "wallHeight" : "lift", it.wall || it.shape === "holddot" ? 1.5 : 0, it.id);
+  }
 }
 
 async function loadPlace() {
@@ -866,7 +900,7 @@ function buildEditor() {
   };
   const tray = h("aside", { class: "tray", "data-coach": "tray", "aria-label": "Add to the map" },
     h("h4", {}, "Bots"),
-    Object.entries(MOVES).map(([move, m]) => tool("bot", move, move, "ic-bot", m.short, m.tip)),
+    Object.entries(MOVES).filter(([move]) => move !== "bait").map(([move, m]) => tool("bot", move, move, "ic-bot", m.short, m.tip)),
     tool("dot", null, "dot", "ic-bot", "Dot", "A floating ball to shoot, one hit kills. Holds still or slides side to side. Sticks to walls; arrows set how high."),
     h("h4", {}, "Saved bots"),
     (savedBotsEl = h("div", { class: "saved-bots" })),
@@ -3288,7 +3322,7 @@ function showsUpField(b, d) {
   const tradeTo = (it, dd, id) => { it.tradeOf = id; if (id && stuckTradeRings(dd).some((ring) => ring.some((x) => x.id === it.id))) it.tradeStart = true; };
   const mode = b.tradeOf ? "kill" : b.trigger ? "line" : b.crosshairTrigger && !b.bait ? "crosshair" : "round";
   // bait-peeker-v1: a Bait peeker already waits for your aim, so it shows up with the round, a line or a kill.
-  const pick = seg([["round", "With the round"], ["line", "When I cross a line"], ["kill", "When I kill a bot"], ...(b.bait ? [] : [["crosshair", "When I aim at a bot"]])], mode,
+  const pick = seg([["round", "With the round"], ["line", "When I cross a line"], ["kill", "When I kill a bot"], /* crosshairTrigger omitted */], mode,
     (v) => edit(mod((it, dd) => {
       it.trigger = v === "line" ? newTrigger(it, dd.start) : null;
       if (v === "kill") {
@@ -3480,8 +3514,7 @@ function drillPanel() {
       r.goal === "track" ? field(null, toggle(r.headZones === true, "Head counts double", "On: time on the head scores twice as much as time on the body.", (dd, v) => (dd.round.headZones = v))) : null,
       // track-nogun-v1 (16 Dec 2026): KovaaK-style tracking, like BOT TRACKING.
       r.goal === "track" ? field(null, toggle(r.noGun === true, "No gun (KovaaK style)", "No gun, hands, recoil or abilities. Hold fire to track.", (dd, v) => (dd.round.noGun = v))) : null,
-      r.goal === "track" && r.noGun === true ? field("Damage", slider(0, 1000, 25, r.trackDamage || 0, (v) => (v ? `${v} HP/s` : "Off"), (dd, v) => (dd.round.trackDamage = v)),
-        (r.trackDamage || 0) > 0 ? `Bots lose ${r.trackDamage} HP every second you hold on them${r.headZones === true ? " (head: double)" : ""}, then die and come back. 150 HP bot = ${(150 / r.trackDamage).toFixed(1)} s.` : "Off: bots can't die, you only score time on target.") : null,
+      null, /* trackDamage omitted */
       r.goal === "clear" ? field("Good time (3 stars)", slider(0, 120, 1, r.par || 0, (v) => (v ? `${v} s` : "Auto"), (dd, v) => (dd.round.par = v)), "Beat this time for the best rating. Auto: about 2.5 s per bot.") : null),
     r.goal === "track" && r.noGun === true ? null : h("div", { class: "group" },
       h("label", {}, "Your weapon"), weaponGrid(r.weapon, false, set((o, v) => (o.weapon = v))),
@@ -3770,7 +3803,7 @@ function botPanel(b) {
       h("button", { class: "btn small", title: "Save this bot's settings to reuse in any drill", onclick: () => saveBotToLibrary(b) }, ic("plus"), "Save to library"),
       h("button", { class: "btn small", title: "Give this bot the settings of a saved bot", onclick: () => useSavedBot(b) }, ic("copy"), "Load saved")),
     h("div", { class: "group" },
-      field("What it does", seg(Object.entries(MOVES).map(([k, v]) => [k, v.short, v.label]), botKind(b), (v) => changeMove(b, v)))),
+      field("What it does", seg(Object.entries(MOVES).filter(([k]) => k !== "bait").map(([k, v]) => [k, v.short, v.label]), botKind(b), (v) => changeMove(b, v)))),
     b.bait ? h("div", { class: "group" }, baitField(b, d)) : null, // baiter-v1
     // When it appears (with the round / a line / a trade) comes right after what it does, then where.
     h("div", { class: "group" }, showsUpField(b, d)),
@@ -4003,8 +4036,9 @@ function flashGroup(b) {
       (dd, v) => mod((it) => { it.flash.on = v; if (v && it.move === "cross") it.flash.at = Math.min(it.flash.at || 1, it.route.length - 1); })(dd))));
   if (!f.on) return box;
   // flash-chance-v1: how often it throws it, rolled each time it comes out.
-  const chance = [25, 50, 75].includes(f.chance) ? f.chance : 100;
-  box.append(field("How often", seg(FLASH_CHANCES, chance, setF((fl, v) => { if (v === 100) delete fl.chance; else fl.chance = v; })),
+  // flash-chance-slider-v1: any 5-100 % (5 % steps) instead of four fixed picks.
+  const chance = flashChance(b);
+  box.append(field("How often", slider(5, 100, 5, chance, (v) => `${Math.round(v)}%`, (dd, v) => mod((it) => { const c = Math.min(100, Math.max(5, Math.round(v / 5) * 5)); if (c >= 100) delete it.flash.chance; else it.flash.chance = c; })(dd)),
     chance === 100 ? "Every time it comes out it flashes first, so you can learn the timing." : "Rolled each time it comes out: sometimes it flashes first, sometimes it just peeks, so you can't turn away on habit."));
   const agent = FLASH_AGENTS.find((a) => a[0] === f.agent) || FLASH_AGENTS[0];
   // Very high / Highest are only for Reyna and KAY/O; other agents drop back to High.
@@ -4288,7 +4322,7 @@ function setSavedOpen(move, open) {
 function renderSavedBots() {
   if (!savedBotsEl) return;
   savedBotsEl.textContent = "";
-  for (const [move, m] of Object.entries(MOVES)) {
+  for (const [move, m] of Object.entries(MOVES).filter(([k]) => k !== "bait")) {
     const mine = savedBots.filter((p) => p.move === move);
     const open = mine.length > 0 && savedOpen.has(move);
     savedBotsEl.append(h("div", { class: "saved-group" + (mine.length ? "" : " empty") + (open ? " open" : "") },
@@ -4345,7 +4379,7 @@ async function useSavedBot(b) {
   if (!savedBots.length) { toast("No saved bots yet. Press Save to library on a bot first."); return; }
   const pick = await new Promise((resolve) => {
     const close = (v) => { scrim.remove(); resolve(v); };
-    const groups = Object.entries(MOVES).map(([move, m]) => {
+    const groups = Object.entries(MOVES).filter(([k]) => k !== "bait").map(([move, m]) => {
       const mine = savedBots.filter((p) => p.move === move);
       return mine.length ? [h("h3", {}, m.short + (move === botKind(b) ? " (same type)" : "")),
         h("div", { class: "run-list" }, mine.map((p) => h("button", { class: "run-row", onclick: () => close(p) },
@@ -4916,10 +4950,17 @@ if (new URLSearchParams(location.search).has("probe")) window.__studioProbe = { 
     app.append(h("p", { style: "padding:24px" }, "The Studio only works inside the Vaim app."));
     return;
   }
-  const wanted = new URLSearchParams(location.hash.slice(1)).get("edit");
+  const asked = new URLSearchParams(location.hash.slice(1)), wanted = asked.get("edit");
   if (wanted) {
     history.replaceState(null, "", location.pathname);
     const drill = await api.get(wanted).catch(() => null);
+    // edit-old-drills-v1: this came from the creator's own file, not from the published drill
+    // recover-drills-v1: says where it came from (app/main.js editFromThisPc)
+    const local = asked.get("local"), check = asked.get("same") ? "It matches the published drill." : "It may differ from the published drill, so check it first.";
+    const then = " When done: Save, then Drills > Publish to update it.";
+    if (drill && local === "copy") toast("This is your own copy. Change anything: the original stays as it is. Bot timings and paths can be a little different.", false, 9000); // copy-drills-v1
+    else if (drill && local === "rebuilt") toast("No Studio copy was left, so this was rebuilt from the published drill. Bot timings and paths can be different: play it before you update." + then, false, 14000);
+    else if (drill && local) toast((local === "backup" ? "Opened from a backup on this PC. " : "Opened from your Studio on this PC. ") + check + then, false, 9000);
     if (drill) return openDrill(drill);
   }
   let draft;

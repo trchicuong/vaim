@@ -112,10 +112,11 @@ function transformMainJs(unix) {
     : 'process.env.AIM_COMMUNITY_WORKSHOP === "1"';
 
   const workshopHideCss = 'const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED ? "" : `\n  html[data-aim-local]:not(#es) body .hall-topnav .hall-tab[data-action="tab-pw"],\n  html[data-aim-local]:not(#es) body .es-account-slot,\n  .hall-topnav .hall-tab[data-action="tab-pw"],\n  .es-account-slot { display: none !important; }\n`;';
+  const nativeOnlyHideCss = 'const NATIVE_ONLY_HIDE_CSS = `\n  [data-setting="nvidiaReflex"], [data-setting="rawInputBuffer"], [data-setting="scrollWeaponSwitch"] { display: none !important; }\n`;';
   if (!out.includes("const COMMUNITY_WORKSHOP_ENABLED")) {
     out = out.replace(
       /(\n)(const HIDE_CSS = `)/,
-      `$1const COMMUNITY_WORKSHOP_ENABLED = ${workshopEnabledExpr};\n${workshopHideCss}\n$2`
+      `$1const COMMUNITY_WORKSHOP_ENABLED = ${workshopEnabledExpr};\n${workshopHideCss}\n${nativeOnlyHideCss}\n$2`
     );
   } else {
     out = out.replace(
@@ -126,11 +127,32 @@ function transformMainJs(unix) {
       /const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED \? "" : `[\s\S]*?`;/,
       workshopHideCss
     );
+    if (!out.includes("const NATIVE_ONLY_HIDE_CSS")) {
+      out = out.replace(
+        /(const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED \? "" : `[\s\S]*?`;\n)/,
+        `$1${nativeOnlyHideCss}\n`
+      );
+    } else {
+      out = out.replace(
+        /const NATIVE_ONLY_HIDE_CSS = `[\s\S]*?`;/,
+        nativeOnlyHideCss
+      );
+    }
   }
   if (!out.includes("${WORKSHOP_HIDE_CSS}")) {
     out = out.replace(
       /(aside\.aim-game-credit,\s*details\.contact-credit\s*\{\s*display:\s*none\s*!important;\s*\}\n)(`;)/,
       "$1${WORKSHOP_HIDE_CSS}$2"
+    );
+  }
+  if (!out.includes("${NATIVE_ONLY_HIDE_CSS}")) {
+    out = out.replace(
+      "(${WORKSHOP_HIDE_CSS})(`;)",
+      "$1${NATIVE_ONLY_HIDE_CSS}$2"
+    );
+    out = out.replace(
+      "${WORKSHOP_HIDE_CSS}`",
+      "${WORKSHOP_HIDE_CSS}${NATIVE_ONLY_HIDE_CSS}`"
     );
   }
   if (!/\.\.\.\(COMMUNITY_WORKSHOP_ENABLED \? \[/.test(out)) {
@@ -167,15 +189,17 @@ function transformMainJs(unix) {
     /const WORKSHOP_READ_TIMEOUT = \/\^http:\\\/\\\/\(\?:127\\\.0\\\.0\\\.1\|localhost\)\(\?:\:\|\\\/\|\$\)\/i\.test\(WORKSHOP_API_BASE\) \? 650 : 5000;/,
     'const WORKSHOP_READ_TIMEOUT = /^http:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::|\\/|$)/i.test(WORKSHOP_API_BASE) ? 2500 : 5000;'
   );
-  // Strip unused Native C++ / Thin-Installer / D3D11 CustomSkins hooks (not shipped in WebGL2 standalone build).
+  // Strip unused upstream engine/skin-updater hooks (not shipped in Vaim standalone build).
   out = out
     .replace(/^const NATIVE_VIDEO_SETTING_JS = [^\n]*\n/m, "")
     .replace(/^const AUTO_EQUIP_SETTING_JS = [^\n]*\n/m, "")
     .replace(/^const NATIVE_ROUND_UI_JS = [^\n]*\n/m, "")
+    .replace(/^const SKIP_DEATH_SETTING_JS = [^\n]*\n/m, "")
     .replace(/^let customSkinCatalog;\n/m, "")
     .replace(/^  \["NATIVE ROUND", NATIVE_ROUND_UI_JS\],\n/m, "")
     .replace(/^  \["NATIVE VIDEO SETTING", NATIVE_VIDEO_SETTING_JS\],\n/m, "")
     .replace(/^  \["AUTO EQUIP SETTING", AUTO_EQUIP_SETTING_JS\],\n/m, "")
+    .replace(/^  \["SKIP DEATH SETTING", SKIP_DEATH_SETTING_JS\],\n/m, "")
     .replace(/\/\/ Collection runs in the lobby window\.[\s\S]*?function prepareLobbyScripts\(catalog\) \{[\s\S]*?\n\}\n/,
       'const UI_SCRIPT_BATCH = [["NATIVE SKIN CATALOG", "window.__aimFolderSkins = [];"], ...UI_SCRIPTS].map(([name, source]) => uiScriptRun(name, source)).join("\\n");\nconst BROWSER_BODY = `<script>${noCloseTag(STARTUP_SCREEN_RUN, "script")}</script><script>${noCloseTag(UI_SCRIPT_BATCH, "script")}</script>`;\n')
     .replace(/let UI_SCRIPT_BATCH, BROWSER_BODY;\n/, "")
@@ -186,6 +210,27 @@ function transformMainJs(unix) {
     .replace(/^  skinProgress\.close\(\);\n/m, "")
     .replace(/^  gameFilesWindow\.close\(\);\n/m, "")
     .replace(/  \/\/ native-round-v1 \(bridge step 4\):[\s\S]*?\n  \}\);\n/, "");
+  // Standalone build: fetch exact Studio source copy from Vaim Workshop backend when available.
+  out = out.replace(
+    /\/\/ The engine reads the published scene back into a Studio drill \(aimval-engine\.exe --studio-import\)\.\nasync function rebuildStudioDrill\(published, doc, target\) \{[\s\S]*?\n\}\n/,
+    [
+      "// WebGL2 standalone: fetch exact Studio source copy from Vaim Workshop backend when available.",
+      "async function rebuildStudioDrill(_published, _doc, target) {",
+      "  if (!WORKSHOP_API_BASE) return null;",
+      "  try {",
+      "    const res = await workshopRequest(`/v1/scenes/${target}/source`);",
+      "    const drill = res?.data?.drill;",
+      "    if (!drill || !Array.isArray(drill.items)) return null;",
+      "    const copy = { ...drill };",
+      "    delete copy.code; delete copy.shareCode; delete copy.createTime;",
+      "    return copy;",
+      "  } catch {",
+      "    return null;",
+      "  }",
+      "}",
+      "",
+    ].join("\n")
+  );
   out = out
     .replace(/OPENVAIM_UPDATE_TEST_SERVER/g, "VAIM_UPDATE_TEST_SERVER")
     .replace(/appId:\s*"local\.aimtrainer\.offline"/g, `appId: "${VAIM.appId}"`);
@@ -244,6 +289,12 @@ function transformMainJs(unix) {
     /(const LANG_HEAD = `[^`]*?localStorage\.getItem\("aim-ui-lang"\)\s*\|\|\s*")[a-z-]+(")/,
     `$1${VAIM.defaultLang}$2`
   );
+  if (!out.includes('localStorage.getItem("al-hall-theme-v1")')) {
+    out = out.replace(
+      /(const LANG_HEAD = `[^`]*?if \(\$\{JSON\.stringify\(LANG_CODES\)\}\.includes\(saved\)\) c = saved;)( } catch \{\})/,
+      '$1 if (localStorage.getItem("al-hall-theme-v1") === "light") localStorage.setItem("al-hall-theme-v1", "dark");$2'
+    );
+  }
 
   if (!out.includes("function closeHttpServer()")) {
     out = out.replace(
@@ -294,8 +345,42 @@ function transformLobbyBarJs(unix) {
 function transformLeaderboardsJs(unix) {
   let out = unix
     .replace(/const KOFI\s*=\s*"[^"]*";/, 'const KOFI = "";')
-    .replace(/const teaserHtml\s*=\s*\(\)\s*=>\s*`[\s\S]*?`;/, 'const teaserHtml = () => "";');
+    .replace(/const teaserHtml\s*=\s*\(\)\s*=>\s*`[\s\S]*?`;/, 'const teaserHtml = () => "";')
+    .replace(
+      /\$\{r\?\.run && r\.rank <= 10 \? `<button type="button" class="es-lba-watch" data-watch=/,
+      '${window.__aimDesktop?.native && r?.run && r.rank <= 10 ? `<button type="button" class="es-lba-watch" data-watch='
+    );
   return replaceBrandTokens(out);
+}
+
+function transformMovementHudJs(unix) {
+  return unix.replace(
+    /const MOVE_HUD_ENABLED = false;/,
+    "const MOVE_HUD_ENABLED = true;"
+  );
+}
+
+function transformCollectionJs(unix) {
+  let out = unix;
+  for (const id of ["prelude-vandal-green", "prelude-vandal-white", "prelude-vandal-blue"]) {
+    out = out.replace(new RegExp(`\\n      \\{ id: "${id}",[^\\n]*\\},`), "");
+  }
+  return out;
+}
+
+function transformThreadedGameBridgeMjs(unix) {
+  let out = replaceAllBrandTokens(unix);
+  out = out.replace(
+    "loadScene(doc){lastScene=doc;prepared=false;refreshPreferences();notify('loadScene',[doc,openingLoadout()])}",
+    "loadScene(doc){const sanitized=doc&&typeof doc==='object'?JSON.parse(JSON.stringify(doc)):doc;let locked=null;if(sanitized?.rules){if(typeof sanitized.rules.lockAgent==='string'&&sanitized.rules.lockAgent){locked=sanitized.rules.lockAgent==='cypher'?'jett':sanitized.rules.lockAgent;sanitized.rules.lockAgent=locked;if(!sanitized.rules.playerAgent)sanitized.rules.playerAgent=locked;}if(sanitized.rules.playerAgent==='cypher')sanitized.rules.playerAgent='jett';}globalThis.__aimDrillLock=locked?{agent:locked}:null;for(const k of ['smokes','utilities']){if(Array.isArray(sanitized?.[k]))for(const s of sanitized[k])if(s&&s.agent==='cypher')s.agent='omen';}lastScene=sanitized;prepared=false;refreshPreferences();notify('loadScene',[sanitized,openingLoadout()])}"
+  );
+  if (!out.includes("globalThis.__aimDrillLock=null;if(window.__aimDrillPreparation===preparation)")) {
+    out = out.replace(
+      "if(window.__aimDrillPreparation===preparation)",
+      "globalThis.__aimDrillLock=null;if(window.__aimDrillPreparation===preparation)"
+    );
+  }
+  return out;
 }
 
 function transformDiscordStatusJs(unix) {
@@ -391,6 +476,102 @@ function transformWorkerTestMain(unix) {
   return replaceBrandTokens(out);
 }
 
+function transformAgentPickerJs(unix) {
+  let out = replaceBrandTokens(unix);
+  // Cypher's playable kit is unsupported in the WebGL2 renderer; gate out.
+  out = out.replace(
+    /\n    \/\/ Cypher:[^\n]*\n    \{ id: "cypher",[\s\S]*?\},(?=\n  \];)/,
+    ""
+  );
+  out = out.replace(
+    / \|\| v === "cypher"/g,
+    ""
+  );
+  out = out.replace(
+    /\n    else if \(code === "Digit7" \|\| code === "Numpad7"\) pick\(AGENTS\[6\]\.id\);/,
+    ""
+  );
+  out = out.replace(
+    /, "Digit7"/g,
+    ""
+  );
+  out = out.replace(
+    /, "Numpad7"/g,
+    ""
+  );
+  out = out.replace(
+    /const kbCss = hideRules \+ ` \{ display: none !important; \}/,
+    'const kbCss = "[data-kb-group=\\"cypher\\"], " + hideRules + ` { display: none !important; }'
+  );
+  return out;
+}
+
+function transformNeonKitMjs(unix) {
+  return unix
+    .replace(/ \|\| option === 'cypher'/g, "")
+    .replace(/ \|\| v === 'cypher'/g, "");
+}
+
+function transformStudioDrillJs(unix) {
+  let out = unix
+    .replace(
+      /(export const LOCK_AGENTS = \[[^\]]*?),\s*"cypher"(\];)/,
+      "$1$2"
+    )
+    .replace(
+      'export const SMOKE_AGENTS = [["omen", "Omen"], ["cypher", "Cypher"]];',
+      'export const SMOKE_AGENTS = [["omen", "Omen"]];'
+    )
+    .replace(
+      /const trackDamage = noGun && Number\.isFinite\(round\.trackDamage\) && round\.trackDamage > 0 \? Math\.min\(1000, Math\.round\(round\.trackDamage\)\) : 0;/,
+      "const trackDamage = 0; // WebGL2 pure tracking does not apply trackDamage"
+    );
+  if (!out.includes("doc.rules.playerAgent = round.lockAgent;")) {
+    out = out.replace(
+      "  if (LOCK_AGENTS.includes(round.lockAgent)) doc.rules.lockAgent = round.lockAgent;\n",
+      "  if (LOCK_AGENTS.includes(round.lockAgent)) doc.rules.lockAgent = round.lockAgent;\n  if (LOCK_AGENTS.includes(round.lockAgent)) doc.rules.playerAgent = round.lockAgent;\n"
+    );
+  }
+  return out;
+}
+
+function transformStudioJs(unix) {
+  let out = replaceAllBrandTokens(unix);
+  if (!/^\s*bait:\s*'/m.test(out)) {
+    out = out.replace(
+      /(  peek: '<path[^>]*\/><circle[^>]*\/><path[^>]*\/>',)\n/,
+      `$1\n  bait: '<circle cx="8" cy="6" r="2.2"/><path d="M8 8.2v6M8 14.2l-2 5.5M8 14.2l2 5.5M5.5 10.5h5"/><circle cx="17" cy="11" r="3" stroke-dasharray="2 1.5"/><path d="M17 6v2M17 14v2M12 11h2M20 11h2"/>',\n`
+    );
+  }
+  // Gate out Baiter (crosshairTrigger) from creation menus while keeping MOVES.bait readable for legacy drills.
+  out = out
+    .replace(
+      'Object.entries(MOVES).map(([move, m]) => tool("bot", move, move, "ic-bot", m.short, m.tip)),',
+      'Object.entries(MOVES).filter(([move]) => move !== "bait").map(([move, m]) => tool("bot", move, move, "ic-bot", m.short, m.tip)),'
+    )
+    .replace(
+      'field("What it does", seg(Object.entries(MOVES).map(([k, v]) => [k, v.short, v.label]), botKind(b), (v) => changeMove(b, v)))),',
+      'field("What it does", seg(Object.entries(MOVES).filter(([k]) => k !== "bait").map(([k, v]) => [k, v.short, v.label]), botKind(b), (v) => changeMove(b, v)))),'
+    )
+    .replace(
+      '  for (const [move, m] of Object.entries(MOVES)) {',
+      '  for (const [move, m] of Object.entries(MOVES).filter(([k]) => k !== "bait")) {'
+    )
+    .replace(
+      '    const groups = Object.entries(MOVES).map(([move, m]) => {',
+      '    const groups = Object.entries(MOVES).filter(([k]) => k !== "bait").map(([move, m]) => {'
+    )
+    .replace(
+      '...(b.bait ? [] : [["crosshair", "When I aim at a bot"]])',
+      '/* crosshairTrigger omitted */'
+    )
+    .replace(
+      /      r\.goal === "track" && r\.noGun === true \? field\("Damage", slider\(0, 1000, 25, r\.trackDamage \|\| 0, \(v\) => \(v \? `\$\{v\} HP\/s` : "Off"\), \(dd, v\) => \(dd\.round\.trackDamage = v\)\),\n        \(r\.trackDamage \|\| 0\) > 0 \? `Bots lose \$\{r\.trackDamage\} HP every second you hold on them\$\{r\.headZones === true \? " \(head: double\)" : ""\}, then die and come back\. 150 HP bot = \$\{\(150 \/ r\.trackDamage\)\.toFixed\(1\)\} s\.` : "Off: bots can't die, you only score time on target\."\) : null,/,
+      "      null, /* trackDamage omitted */"
+    );
+  return out;
+}
+
 function transformThemeCss(unix) {
   let out = replaceBrandTokens(unix);
   if (!out.includes('html[data-aim-lang="vi"]')) {
@@ -405,9 +586,57 @@ function transformThemeCss(unix) {
     ].join("\n");
     out = out.replace(/(:root\s*\{[\s\S]*?\}\n)/, `$1\n${viRule}\n`);
   }
+  out = out.replace(/\n  --aim-local-footer: "Vaim · Luyện tập cục bộ" !important;/g, "");
   out = out.replace(
-    /--aim-local-footer:\s*"[^"]*"\s*!important;/g,
-    `--aim-local-footer: "${VAIM.footerText}" !important;`
+    /(:root,\s*html\[data-aim-local\]\s*\{\s*--aim-local-footer:\s*)"[^"]*"(\s*!important;\s*\})/,
+    `$1"${VAIM.footerText}"$2`
+  );
+  if (!out.includes('html[data-aim-local][data-aim-lang="vi"]')) {
+    out = out.replace(
+      /(:root,\s*html\[data-aim-local\]\s*\{\s*--aim-local-footer:\s*"[^"]*"\s*!important;\s*\})/,
+      `$1\nhtml[data-aim-local][data-aim-lang="vi"] { --aim-local-footer: "Vaim · Luyện tập cục bộ" !important; }`
+    );
+  }
+  if (!out.includes("force-dark-settings-v1")) {
+    const forceDarkBlock = [
+      "/* force-dark-settings-v1: neutralize base HallView.css .hall-light Settings toggle overrides */",
+      "html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light :is(.st-view, .st-rows) {",
+      "  --st-line: rgb(255 255 255 / 8%) !important;",
+      "  --st-line-2: rgb(255 255 255 / 13%) !important;",
+      "  --st-well: rgb(0 0 0 / 26%) !important;",
+      "  --st-good: #3fbf8a !important;",
+      "}",
+      "html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light .st-rows .hall-switch:not(.is-on) .hall-switch-track {",
+      "  background: var(--st-line-2) !important;",
+      "}",
+      "html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light .st-rows .hall-switch:not(.is-on) .hall-switch-track i {",
+      "  background: #d9dde1 !important;",
+      "}",
+      "html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light :is(.st-seg button.is-active, .st-rows .hall-choice-options button.is-active, .st-rows .hall-crosshair-tabs button.is-active) {",
+      "  color: var(--h-text) !important;",
+      "  background: color-mix(in srgb, var(--h-accent) 20%, transparent) !important;",
+      "  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h-accent) 62%, transparent) !important;",
+      "}",
+    ].join("\n");
+    out = out.replace(
+      "  --al-studio-go: var(--es-red);\n}",
+      `  --al-studio-go: var(--es-red);\n}\n${forceDarkBlock}`
+    );
+  }
+  out = out.replace(
+    [
+      '.es-shotgraph-seg { display: flex; flex: none; }',
+      '.es-shotgraph-seg button { height: 34px; padding: 0 12px; border: 1px solid #272d39; background: #171b23; color: #d6d9df; font: 700 13px "Bahnschrift", "Segoe UI", sans-serif; font-stretch: 75%; text-transform: uppercase; cursor: pointer; }',
+      '.es-shotgraph-seg button + button { border-left: none; }',
+      '.es-shotgraph-seg button:hover { color: #fff; background: #1e232d; }',
+      '.es-shotgraph-seg button.is-on { background: #ff4655; border-color: #ff4655; color: #fff; }',
+    ].join("\n"),
+    [
+      '.es-shotgraph-seg { display: flex; flex: none; gap: 2px; padding: 3px; background: var(--st-well, rgb(0 0 0 / 26%)); box-shadow: inset 0 0 0 1px var(--st-line, rgb(255 255 255 / 8%)); }',
+      '.es-shotgraph-seg button { min-width: 50px; height: 30px; padding: 0 11px; border: 0; background: transparent; color: var(--h-text-muted, #9aa1ae); font: 700 12.5px var(--es-head, "Segoe UI", sans-serif); white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; }',
+      '.es-shotgraph-seg button:hover { color: var(--h-text, #f4f5f7); }',
+      '.es-shotgraph-seg button.is-on { color: var(--h-text, #f4f5f7); background: color-mix(in srgb, var(--h-accent, #ff4655) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h-accent, #ff4655) 62%, transparent); }',
+    ].join("\n")
   );
   return out;
 }
@@ -417,6 +646,10 @@ function transformI18nRuntime(unix) {
   if (!out.includes('"Tiếng Việt"')) {
     out = out.replace(/(const PROTECT\s*=\s*new Set\(\[)/, '$1"Tiếng Việt", ');
   }
+  out = out.replace(
+    /\/\[぀-ヿ㐀-鿿가-힯\\p\{Script=Cyrillic\}\]\/u\.test\(part\)/,
+    '/[぀-ヿ㐀-鿿가-힯\\p{Script=Cyrillic}àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/iu.test(part)'
+  );
   return out;
 }
 
@@ -451,10 +684,11 @@ function transformDe9(unix) {
 
 function transformPreloadJs(unix) {
   let out = unix;
-  // Strip unused D3D11 CustomSkins and Native C++ IPC bridges from renderer contextBridge.
+  // Strip unused upstream skin/native IPC bridges from renderer contextBridge.
   out = out
     .replace(/\n  skins:\s*\{\n[\s\S]*?\n  \},(?=\n  \/\/ From release 1\.3\.0:)/, "")
-    .replace(/\n  \/\/ native-round-v1[^\n]*\n  native:\s*\{\n[\s\S]*?\n  \},(?=\n  \/\/ exit-button-v1)/, "");
+    .replace(/\n  \/\/ native-round-v1[^\n]*\n  native:\s*\{\n[\s\S]*?\n  \},(?=\n  \/\/ exit-button-v1)/, "")
+    .replace('setVsync: (on) => ipcRenderer.send("aim:shell:vsync", on === true),', "setVsync: () => {},");
   if (!out.includes("shellInfo.workshopEnabled")) {
     const shellDecl = 'const shellInfo = ipcRenderer.sendSync("aim:shell:info");';
     if (out.includes(shellDecl)) {
@@ -509,6 +743,39 @@ function transformVideoSettingsJs(unix) {
   return replaceBrandTokens(out);
 }
 
+function transformBuddyPreviewMjs(unix) {
+  if (unix.includes("function binStem(stem)")) return unix;
+  return unix.replace(
+    [
+      "function loadWeapon(stem) {",
+      "  return Promise.all([",
+      "    fetch(base + stem + '.json').then(r => (r.ok ? r.json() : Promise.reject(Error(stem + ' json ' + r.status)))),",
+      "    fetch(base + stem + '.bin').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(Error(stem + ' bin ' + r.status)))),",
+      "  ]).then(([data, bin]) => ({ data, bin }));",
+      "}",
+    ].join("\n"),
+    [
+      "function binStem(stem) {",
+      "  if (stem === 'holo-meridian-level-2') return 'holo-meridian';",
+      "  if (stem === 'gaia-vandal-blue') return 'gaia-vandal-white';",
+      "  if (stem === 'champions-vandal-mvp') return 'champions-vandal';",
+      "  if (/^kuronami-vandal-/.test(stem)) return 'kuronami-vandal-white';",
+      "  if (/^legion-vandal-v[123]$/.test(stem)) return 'legion-vandal';",
+      "  if (/^mystbloom-phantom/.test(stem)) return 'mystbloom-phantom';",
+      "  if (/^ayakashi-phantom/.test(stem)) return 'ayakashi-phantom';",
+      "  return stem;",
+      "}",
+      "",
+      "function loadWeapon(stem) {",
+      "  return Promise.all([",
+      "    fetch(base + stem + '.json').then(r => (r.ok ? r.json() : Promise.reject(Error(stem + ' json ' + r.status)))),",
+      "    fetch(base + binStem(stem) + '.bin').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(Error(stem + ' bin ' + r.status)))),",
+      "  ]).then(([data, bin]) => ({ data, bin }));",
+      "}",
+    ].join("\n")
+  );
+}
+
 updateTextFile("app/package.json", transformPackageJson);
 updateTextFile("app/main.js", transformMainJs);
 updateTextFile("app/preload.js", transformPreloadJs);
@@ -516,7 +783,11 @@ updateTextFile("app/backups.js", transformBackupsJs);
 updateTextFile("app/lobby-bar.js", transformLobbyBarJs);
 updateTextFile("app/leaderboards.js", transformLeaderboardsJs);
 updateTextFile("app/discord-status.js", transformDiscordStatusJs);
+updateTextFile("app/discord-status-setting.js", replaceBrandTokens);
 updateTextFile("app/video-settings.js", transformVideoSettingsJs);
+updateTextFile("app/site/aim-viewmodel/buddy-preview.mjs", transformBuddyPreviewMjs);
+updateTextFile("app/collection.js", transformCollectionJs);
+updateTextFile("app/movement-hud.js", transformMovementHudJs);
 updateTextFile("app/movement-hud.css", replaceBrandTokens);
 updateTextFile("app/release-updates.js", transformReleaseUpdatesJs);
 updateTextFile("app/release-updates-ui.js", (u) =>
@@ -532,10 +803,12 @@ updateTextFile("app/startup-profiler.cjs", replaceAllBrandTokens);
 updateTextFile("app/hit-sound.js", replaceAllBrandTokens);
 updateTextFile("app/flyable-route.cjs", replaceAllBrandTokens);
 updateTextFile("app/theme-esports.css", transformThemeCss);
+updateTextFile("app/agent-picker.js", transformAgentPickerJs);
 updateTextFile("app/studio/index.html", (u) =>
   replaceBrandTokens(u.replace(/<title>[^<]*<\/title>/i, `<title>${VAIM.name} Studio</title>`))
 );
-updateTextFile("app/studio/studio.js", replaceAllBrandTokens);
+updateTextFile("app/studio/drill.js", transformStudioDrillJs);
+updateTextFile("app/studio/studio.js", transformStudioJs);
 updateTextFile("app/i18n/runtime.js", transformI18nRuntime);
 
 for (const langFile of ["app/i18n/ko.json", "app/i18n/ja.json", "app/i18n/zh.json"]) {
@@ -545,7 +818,9 @@ for (const langFile of ["app/i18n/ko.json", "app/i18n/ja.json", "app/i18n/zh.jso
 for (const rel of [
   "app/site/local/threaded-game-bridge.mjs",
   "app/site/local/native-game-bridge.mjs",
+  "app/site/local/neon-kit.mjs",
   "app/site/local/potato.mjs",
+  "app/site/aim-ui/scenario-loading.mjs",
   "app/site/next/js/ChJ6FlD4.js",
   "app/site/next/js/Dc2Dm9E6.js",
   "app/site/next/js/index.uPZ7wDgX.js",
@@ -558,9 +833,11 @@ for (const rel of [
 ]) {
   const fn = rel.endsWith("native-game-bridge.mjs")
     ? transformNativeGameBridgeMjs
-    : rel.endsWith("threaded-game-bridge.mjs")
-      ? replaceAllBrandTokens
-      : replaceBrandTokens;
+    : rel.endsWith("neon-kit.mjs")
+      ? transformNeonKitMjs
+      : rel.endsWith("threaded-game-bridge.mjs")
+        ? transformThreadedGameBridgeMjs
+        : replaceBrandTokens;
   updateTextFile(rel, fn);
 }
 

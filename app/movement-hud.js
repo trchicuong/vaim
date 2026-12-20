@@ -13,7 +13,7 @@
   // move-hud-off-v1 (16 Dec 2026, user): the Movement & Deadzone HUD is web-only and not ported to the native
   // engine yet, so it is switched off and its Settings row hidden. The code stays for the port; set true to bring
   // it back. Map color grade below is unaffected.
-  const MOVE_HUD_ENABLED = false;
+  const MOVE_HUD_ENABLED = true;
   const GRADE_KEY = "es-color-grade";    // "stock" | "warm" | "highvis"
   const STILL_ERROR_DEG = 0.02;
   const DEADZONE_WINDOW_MS = 150;

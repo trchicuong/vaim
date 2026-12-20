@@ -109,10 +109,12 @@ function onStartup() {
   try {
     const pendingFile = path.join(root(), PENDING);
     if (fs.existsSync(pendingFile)) {
-      const { id } = JSON.parse(fs.readFileSync(pendingFile, "utf-8"));
+      // odd-pcs-v1: a damaged marker stayed here and stopped the launch backup at every start.
+      let id = null;
+      try { id = JSON.parse(fs.readFileSync(pendingFile, "utf-8")).id; } catch {}
       fs.rmSync(pendingFile, { force: true });
-      const from = path.join(root(), id);
-      if (fs.existsSync(path.join(from, "Local Storage"))) {
+      const from = typeof id === "string" && id ? path.join(root(), id) : null;
+      if (from && fs.existsSync(path.join(from, "Local Storage"))) {
         copyInto(userData(), "before restore");
         swapIn(from);
       }
@@ -171,4 +173,24 @@ function register(ipcMain, getWindow) {
   });
 }
 
-module.exports = { onStartup, register };
+// recover-drills-v1 (19 Dec 2026, user): a drill deleted from Studio is often still in a backup. Every saved copy of
+// one Studio file, newest backup first: [{ entry, created }].
+function studioDrills(code) {
+  if (!/^[a-f0-9]{16}$/.test(String(code))) return [];
+  let folders = [];
+  try { folders = fs.readdirSync(root(), { withFileTypes: true }).filter((e) => e.isDirectory()); } catch { return []; }
+  const found = [];
+  for (const { name } of folders) {
+    const dir = path.join(root(), name);
+    try {
+      const entry = JSON.parse(fs.readFileSync(path.join(dir, "studio-drills", `${code}.json`), "utf-8"));
+      if (!entry?.drill || !Array.isArray(entry.drill.items) || !entry.item || !entry.scene) continue;
+      let created = 0;
+      try { created = JSON.parse(fs.readFileSync(path.join(dir, "backup.json"), "utf-8")).created || 0; } catch {}
+      found.push({ entry, created: created || fs.statSync(dir).mtimeMs });
+    } catch {} // not in this backup, or damaged
+  }
+  return found.sort((a, b) => b.created - a.created);
+}
+
+module.exports = { onStartup, register, studioDrills };

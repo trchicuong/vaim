@@ -1,7 +1,7 @@
 {
   "name": "vaim",
   "productName": "Vaim",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Vaim — VALORANT aim trainer with real maps, recoil and movement accuracy",
   "main": "main.js",
   "private": true,

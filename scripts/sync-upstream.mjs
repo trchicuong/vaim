@@ -24,9 +24,10 @@ Options:
   --only=<scopes>     Comma-separated scopes: ${Object.keys(CONFIG.scopes).join(", ")}
   --ref=<git-ref>     Upstream ref (default: ${CONFIG.upstream.remote}/${CONFIG.upstream.branch})
   --no-fetch          Skip 'git fetch' and use local cached upstream ref
-  --allow-dirty       Allow --apply when git working tree has uncommitted changes
-  --delete-removed    Also delete tracked files removed upstream (within selected scopes, non-protected)
-  --help, -h          Show this help message
+  --allow-dirty          Allow --apply when git working tree has uncommitted changes
+  --allow-new-app-files  Allow --apply to add new code modules under app/ after manual review
+  --delete-removed       Also delete tracked files removed upstream (within selected scopes, non-protected)
+  --help, -h             Show this help message
 `);
   process.exit(0);
 }
@@ -34,6 +35,7 @@ Options:
 const APPLY = args.includes("--apply");
 const NO_FETCH = args.includes("--no-fetch");
 const ALLOW_DIRTY = args.includes("--allow-dirty");
+const ALLOW_NEW_APP_FILES = args.includes("--allow-new-app-files");
 const DELETE_REMOVED = args.includes("--delete-removed");
 
 const refArg = args.find((a) => a.startsWith("--ref="));
@@ -243,9 +245,53 @@ if (unmappedAppFiles.length > 0) {
 }
 
 const toSync = SELECTED_SCOPES.flatMap((scope) => buckets.get(scope));
+const ASSET_ONLY_PREFIXES = [
+  "app/site/aim-maps/",
+  "app/site/aim-viewmodel/",
+  "app/site/aim-audio/",
+  "app/site/aim-ads/",
+  "app/site/aim-occlusion/",
+  "app/site/media/",
+  "app/site/local/loading/",
+  "app/site/local/skins/",
+];
+const newAppFiles = toSync.filter(
+  (item) =>
+    item.kind === "A" &&
+    item.relPath.startsWith("app/") &&
+    !ASSET_ONLY_PREFIXES.some((prefix) => item.relPath.startsWith(prefix)) &&
+    /\.(?:js|mjs|cjs|css)$/i.test(item.relPath)
+);
+const overlaidSet = new Set(CONFIG.overlaidFiles || []);
+const touchedOverlaid = toSync.filter((item) => overlaidSet.has(item.relPath));
+const removedUpstream = buckets.get("removed-upstream");
+
+console.log("\n[FORK CHECKLIST]");
+if (newAppFiles.length > 0) {
+  console.log(`  - New app code modules (${newAppFiles.length}): review before syncing (add incompatible files to ignoredUpstreamPaths or pass --allow-new-app-files):`);
+  for (const item of newAppFiles) console.log(`      + ${item.relPath}`);
+} else {
+  console.log("  - New app code modules: 0");
+}
+if (touchedOverlaid.length > 0) {
+  console.log(`  - Overlaid Vaim files touched (${touchedOverlaid.length}): verify apply-vaim-overlay.mjs anchors & patches after sync:`);
+  for (const item of touchedOverlaid) console.log(`      * ${item.relPath}`);
+} else {
+  console.log("  - Overlaid Vaim files touched: 0");
+}
+console.log(`  - Removed upstream files: ${removedUpstream.length} (kept unless --delete-removed is passed)`);
+
 if (!APPLY) {
   console.log(`\n[CHECK] ${toSync.length} file(s) ready to sync. Run with --apply to update working tree.`);
   process.exit(0);
+}
+
+if (newAppFiles.length > 0 && !ALLOW_NEW_APP_FILES) {
+  console.error(
+    `\nAborting --apply: ${newAppFiles.length} new code module(s) under app/ require manual compatibility review.\n` +
+      `Add incompatible files to ignoredUpstreamPaths in scripts/upstream-sync.config.json or re-run with --allow-new-app-files.`
+  );
+  process.exit(1);
 }
 
 if (!ALLOW_DIRTY) {
@@ -269,11 +315,27 @@ for (const item of toSync) {
 
 if (DELETE_REMOVED) {
   const removed = buckets.get("removed-upstream");
+  const bundleRefs = [];
+  for (const dir of ["app/site/next/js", "base/next/js"]) {
+    const abs = path.join(ROOT, dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const entry of fs.readdirSync(abs)) {
+      if (entry.endsWith(".js") || entry.endsWith(".mjs")) {
+        bundleRefs.push(fs.readFileSync(path.join(abs, entry), "utf8"));
+      }
+    }
+  }
   for (const item of removed) {
+    const baseName = path.basename(item.relPath);
+    const stillReferenced = bundleRefs.some((src) => src.includes(baseName));
+    if (stillReferenced) {
+      console.warn(`[WARNING] Skipping delete of ${item.relPath}: still referenced by local bundle JS.`);
+      continue;
+    }
     const target = path.join(ROOT, item.relPath);
     if (fs.existsSync(target)) fs.unlinkSync(target);
   }
-  if (removed.length) console.log(`Removed ${removed.length} file(s) deleted upstream.`);
+  if (removed.length) console.log(`Processed ${removed.length} file(s) removed upstream.`);
 }
 
 console.log("\nApplying Vaim overlay...");
@@ -289,6 +351,12 @@ if (fs.existsSync(path.join(ROOT, "scripts", "build-scenarios.mjs"))) {
     stdio: "inherit",
   });
 }
+
+console.log("\nChecking overlay idempotency...");
+execFileSync(process.execPath, ["scripts/apply-vaim-overlay.mjs", "--dry-run"], {
+  cwd: ROOT,
+  stdio: "inherit",
+});
 
 fs.writeFileSync(
   STATE_PATH,

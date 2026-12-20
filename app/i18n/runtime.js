@@ -126,7 +126,7 @@
     for (const part of parts) {
       // Already translated (the game sometimes adds a sentence to text shown earlier).
       // A part with CJK or Cyrillic text can already be translated even with a Latin word in it.
-      if (!LETTERS.test(part) || /[぀-ヿ㐀-鿿가-힯\p{Script=Cyrillic}]/u.test(part)) { out.push(part); continue; }
+      if (!LETTERS.test(part) || /[぀-ヿ㐀-鿿가-힯\p{Script=Cyrillic}àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/iu.test(part)) { out.push(part); continue; }
       const t = lookup(part) ?? lookupBare(part);
       if (t === null) return null;
       out.push(t);

@@ -16,10 +16,21 @@ import { loadBuddy, build as buildBuddy, ATTACH, WEAPON_OFFSETS, weaponOf, clear
 const base = '/aim-viewmodel/';
 const loader = new TextureLoader();
 
+function binStem(stem) {
+  if (stem === 'holo-meridian-level-2') return 'holo-meridian';
+  if (stem === 'gaia-vandal-blue') return 'gaia-vandal-white';
+  if (stem === 'champions-vandal-mvp') return 'champions-vandal';
+  if (/^kuronami-vandal-/.test(stem)) return 'kuronami-vandal-white';
+  if (/^legion-vandal-v[123]$/.test(stem)) return 'legion-vandal';
+  if (/^mystbloom-phantom/.test(stem)) return 'mystbloom-phantom';
+  if (/^ayakashi-phantom/.test(stem)) return 'ayakashi-phantom';
+  return stem;
+}
+
 function loadWeapon(stem) {
   return Promise.all([
     fetch(base + stem + '.json').then(r => (r.ok ? r.json() : Promise.reject(Error(stem + ' json ' + r.status)))),
-    fetch(base + stem + '.bin').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(Error(stem + ' bin ' + r.status)))),
+    fetch(base + binStem(stem) + '.bin').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(Error(stem + ' bin ' + r.status)))),
   ]).then(([data, bin]) => ({ data, bin }));
 }
 

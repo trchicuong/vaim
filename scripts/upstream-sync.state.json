@@ -1,9 +1,9 @@
 {
   "upstreamRepo": "https://github.com/unkwsr/open-aim.git",
   "upstreamRef": "upstream/main",
-  "upstreamCommit": "f88ef47c59787e661c4d7a80b06428680b157955",
-  "upstreamDate": "2026-12-18T22:07:30Z",
-  "syncedAt": "2026-12-19T11:07:26.464Z",
+  "upstreamCommit": "a0b52ea14761b05ace34e8ea0975cbb00cec0788",
+  "upstreamDate": "2026-12-19T23:20:47Z",
+  "syncedAt": "2026-12-20T04:37:19.773Z",
   "syncedScopes": [
     "assets",
     "scenarios",
@@ -12,5 +12,5 @@
     "app",
     "scripts"
   ],
-  "syncedFilesCount": 185
+  "syncedFilesCount": 78
 }

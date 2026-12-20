@@ -162,7 +162,7 @@ export function flashFlight(agent, from, target, curve, normal, opts = {}) {
 
 // Only Omen in the Studio: the other agents' smokes didn't work as Studio smokes (10 Nov 2026).
 // Older drills with another agent's smoke open as Omen (normalize below).
-export const SMOKE_AGENTS = [["omen", "Omen"], ["cypher", "Cypher"]];
+export const SMOKE_AGENTS = [["omen", "Omen"]];
 // The game's smokes (JQ in CnrSARj_.js): seconds at full size, how far the cloud's middle sits above
 // where it lands, and its radius. Sight is blocked by a ball of that radius around the middle.
 export const SMOKE_SPECS = {
@@ -445,7 +445,7 @@ export function normalize(drill) {
 }
 
 // drill-locks-v1: agents a drill can lock (agent-picker.js list; "none" = no agent / no abilities).
-export const LOCK_AGENTS = ["none", "jett", "neon", "chamber", "reyna", "iso", "raze", "cypher"];
+export const LOCK_AGENTS = ["none", "jett", "neon", "chamber", "reyna", "iso", "raze"];
 
 export const newTargets = (at) => ({
   id: newId("tz"), kind: "targets", x: at.x, y: at.y, z: at.z, lift: 1.6, width: 6, height: 2.5,
@@ -786,9 +786,21 @@ export const peekWidth = (bot) => Math.max(0.4, Math.min(8, Number.isFinite(bot.
 // No game patch: the bot gets "with flash" and "without flash" versions of each spot in one route group, in that
 // ratio (25 %: 1 with, 3 without), and the game's dispatcher picks one of a group's versions at random each time it
 // comes out (aim-dispatch-group), like a strafe-or-hold peeker. flashWays: the versions' flash on/off; [null] = as set.
-export const FLASH_CHANCES = [[100, "Every time"], [75, "Often (75%)"], [50, "Half the time"], [25, "Sometimes (25%)"]];
-export const flashChance = (bot) => (bot && bot.flash && bot.flash.on && Array.isArray(bot.route) && [25, 50, 75].includes(bot.flash.chance) ? bot.flash.chance : 100);
-export const flashWays = (bot) => { const c = flashChance(bot); return c === 25 ? [true, false, false, false] : c === 50 ? [true, false] : c === 75 ? [true, true, true, false] : [null]; };
+// flash-chance-slider-v1 (19 Dec 2026): any 5..95 % from a Studio slider (5 % steps), not only 25/50/75. The
+// versions stay two (with / without flash); the ratio comes from repeated routes to them (at most 20 per spot),
+// so a 35 % bot is 7 "with" + 13 "without" route entries, not 20 copies of the bot.
+export const flashChance = (bot) => {
+  if (!(bot && bot.flash && bot.flash.on && Array.isArray(bot.route))) return 100;
+  const c = Number(bot.flash.chance);
+  return Number.isFinite(c) && c > 0 && c < 100 ? Math.min(95, Math.max(5, Math.round(c / 5) * 5)) : 100;
+};
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+export const flashWays = (bot) => {
+  const c = flashChance(bot);
+  if (c === 100) return [null];
+  const g = gcd(c, 100), n = 100 / g, k = c / g;
+  return Array.from({ length: n }, (_, i) => i < k);
+};
 const withFlashWay = (bot, on) => (on === null ? bot : { ...bot, flash: { ...bot.flash, on, chance: 100 } });
 export const peekModes = (bot) => (bot.peekStrafe === "random" ? [true, false] : [!!bot.peekStrafe]);
 function peekSteps(spot, a, open, speed, width = PEEK_WIDTH) {
@@ -2104,12 +2116,13 @@ function compileDrill(drill, floorAt) {
   // abilities; hold fire to track). trackDamage = HP per second the bot loses while you hold on it
   // (0 = can't die, the old way).
   const noGun = round.goal === "track" && round.noGun === true;
-  const trackDamage = noGun && Number.isFinite(round.trackDamage) && round.trackDamage > 0 ? Math.min(1000, Math.round(round.trackDamage)) : 0;
+  const trackDamage = 0; // WebGL2 pure tracking does not apply trackDamage
   if (noGun) doc.rules.trackNoFire = true;
   // drill-locks-v1 (16 Dec 2026): the maker can lock the gun (no buy menu, no gun picked in the lobby) and the agent,
   // so a published drill's leaderboard compares the same gun and agent.
   if (round.lockGun === true) doc.rules.buyMenu = false;
   if (LOCK_AGENTS.includes(round.lockAgent)) doc.rules.lockAgent = round.lockAgent;
+  if (LOCK_AGENTS.includes(round.lockAgent)) doc.rules.playerAgent = round.lockAgent;
   if (round.lockAgent === "none") doc.rules.abilities = false;
   if (trackDamage) doc.rules.trackDamage = trackDamage;
   if (round.goal === "track" && !trackDamage) doc.rules.targetsInvincible = true;
@@ -2269,7 +2282,10 @@ function compileDrill(drill, floorAt) {
         const modes = item.move === "peek" ? peekModes(item) : [item.peekStrafe];
         const fw = flashWays(item); // flash-chance-v1
         const ways = spots.flatMap((s, g) => modes.flatMap((mode) => fw.map((fon) => ({ s, g, mode, fon }))));
+        const made = new Map(); // flash-chance-slider-v1: repeated ways reuse their bot version
         const pick = ways.map(({ s, g, mode, fon }, v) => {
+          const key = `${g}|${mode}|${fon}`;
+          if (made.has(key)) return { ...made.get(key) };
           const sb = withFlashWay(withFloors({ ...item, x: s.x, y: s.y, z: s.z, ...(s.route ? { route: s.route } : {}), ...(Number.isFinite(s.peekWidth) ? { peekWidth: s.peekWidth } : {}), ...dotSpotFields(item, s), peekStrafe: mode }, ground), fon);
           const tid = v ? `${id}-spot${v + 1}` : id;
           const t = botTemplate(sb, drill, tid, itemName(drill, item), start, true);
@@ -2281,6 +2297,7 @@ function compileDrill(drill, floorAt) {
           else if (fixedV) route.rotationY = r2(rad(fixedYaw(sb)) + Math.PI); // peek-facing-v1: a peeker's own direction
           if (fixedV) route.fixed = true;
           if (sb.move === "still") route.point = true;
+          made.set(key, route);
           return route;
         });
         if (round.goal === "clear") {
@@ -2423,7 +2440,10 @@ function randomSpotDispatcher(item, n, drill, start, ground, floorAt, trade = nu
   const modes = item.move === "peek" ? peekModes(item) : [item.peekStrafe];
   let v = 0;
   const fw = flashWays(item); // flash-chance-v1: with / without flash versions in the spot's group
+  const made = new Map(); // flash-chance-slider-v1: repeated ways reuse their bot version
   spotsWithZones(item, start, floorAt, drill).forEach((s, g) => modes.forEach((mode) => fw.forEach((fon) => {
+    const key = `${g}|${mode}|${fon}`;
+    if (made.has(key)) { routes.push({ ...made.get(key) }); return; }
     const bot = withFlashWay(withFloors({ ...item, x: s.x, y: s.y, z: s.z, ...(s.route ? { route: s.route } : {}), ...(Number.isFinite(s.peekWidth) ? { peekWidth: s.peekWidth } : {}), ...dotSpotFields(item, s), peekStrafe: mode }, ground), fon);
     const id = `actor-${n}${v ? `-spot${v + 1}` : ""}`;
     v += 1;
@@ -2443,6 +2463,7 @@ function randomSpotDispatcher(item, n, drill, start, ground, floorAt, trade = nu
     // never showed up (user: "rusher doesn't show"). Send it as a point at its route's first point; the path moves it.
     const walk = bot.move === "patrol" ? actors[actors.length - 1].behaviors.find((b) => b.kind === "path") : null;
     if (walk && walk.waypoints && walk.waypoints.length) { const w0 = walk.waypoints[0]; Object.assign(route, { at: pos(w0.x, w0.y, w0.z), point: true }); }
+    made.set(key, route);
     routes.push(route);
   })));
   const peek = item.move === "peek";

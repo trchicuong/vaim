@@ -25,11 +25,8 @@
     // Raze (29 Nov 2026): Blast Pack (Q) and Showstopper (X), own keys since 30 Nov; site/local/raze-kit.mjs.
     { id: "raze", name: "Raze", role: "Duelist", face: "/local/loading/faces/raze.png",
       kit: [["razeBlastPack", "Blast Pack"], ["razeShowstopper", "Showstopper"]] },
-    // Cypher: own Controls tab since 18 Dec 2026 (cypher-keybinds-v1); before, he used Jett's C / Q / E.
-    { id: "cypher", name: "Cypher", role: "Sentinel", face: "/local/loading/faces/cypher.png",
-      kit: [["cypherTrapwire", "Trapwire"], ["cypherCage", "Cyber Cage"], ["cypherSpycam", "Spycam"]] },
   ];
-  const read = () => { try { const v = localStorage.getItem("aim-agent"); return v === "neon" || v === "chamber" || v === "reyna" || v === "iso" || v === "raze" || v === "cypher" ? v : "jett"; } catch { return "jett"; } };
+  const read = () => { try { const v = localStorage.getItem("aim-agent"); return v === "neon" || v === "chamber" || v === "reyna" || v === "iso" || v === "raze" ? v : "jett"; } catch { return "jett"; } };
 
   const css = `
   .aim-agent-pick { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
@@ -79,7 +76,7 @@
     try { const saved = JSON.parse(localStorage.getItem("al-keybinds-v1") ?? "null"); if (saved) binds = Array.isArray(saved[action]) ? saved[action] : Array.isArray(saved[KEY_OLD[action]]) ? saved[KEY_OLD[action]] : null; } catch {}
     binds ??= window.__aimKeybinds?.[action] ?? [KEY_DEFAULTS[action], null];
     const code = binds.find((k) => typeof k === "string");
-    return code ? KEY_NAMES[code] ?? code.replace(/^Key|^Digit|^Numpad/, "") : "unbound";
+    return code ? window.__aimKeyNames?.[code] ?? KEY_NAMES[code] ?? code.replace(/^Key|^Digit|^Numpad/, "") : "unbound";
   }
 
   let root = null, focus = 0, toastTimer = 0;
@@ -172,7 +169,6 @@
     else if (code === "Digit4" || code === "Numpad4") pick(AGENTS[3].id);
     else if (code === "Digit5" || code === "Numpad5") pick(AGENTS[4].id);
     else if (code === "Digit6" || code === "Numpad6") pick(AGENTS[5].id);
-    else if (code === "Digit7" || code === "Numpad7") pick(AGENTS[6].id);
     else if (code === "ArrowLeft" || code === "ArrowUp") { focus = (focus + n - 1) % n; render(); }
     else if (code === "ArrowRight" || code === "ArrowDown") { focus = (focus + 1) % n; render(); }
     else if (code === "Enter" || code === "NumpadEnter") pick(AGENTS[focus].id);
@@ -180,7 +176,7 @@
     if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   window.addEventListener("keyup", (e) => {
-    if ([...pickerKeys(), "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Numpad5", "Numpad6", "Numpad7"].includes(e.code) && (isOpen() || pickerKeys().includes(e.code)) && !typing()) e.stopImmediatePropagation();
+    if ([...pickerKeys(), "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Numpad5", "Numpad6"].includes(e.code) && (isOpen() || pickerKeys().includes(e.code)) && !typing()) e.stopImmediatePropagation();
   }, true);
   // Leaving the round closes it.
   document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && isOpen() && !document.querySelector('[class*="al-pause"]')) close(); });
@@ -193,7 +189,7 @@
   const kbRead = () => { const v = read(); return AGENT_IDS.includes(v) ? v : "jett"; };
   let kbTab = null;
   const hideRules = AGENT_IDS.flatMap((on) => AGENT_IDS.filter((x) => x !== on).map((x) => '[data-kb-agent="' + on + '"] [data-kb-group="' + x + '"]')).join(",");
-  const kbCss = hideRules + ` { display: none !important; }
+  const kbCss = "[data-kb-group=\"cypher\"], " + hideRules + ` { display: none !important; }
   .kb-agent-tabs { display: flex; gap: 8px; margin: 18px 0 6px; flex-wrap: wrap; align-items: center; }
   .kb-agent-tabs .kb-at { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; cursor: pointer;
     font-family: var(--es-head, "Bahnschrift", "Segoe UI", sans-serif); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;

@@ -248,6 +248,24 @@ html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light {
   --h-tone-deep: var(--es-red-2);
   --al-studio-go: var(--es-red);
 }
+/* force-dark-settings-v1: neutralize base HallView.css .hall-light Settings toggle overrides */
+html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light :is(.st-view, .st-rows) {
+  --st-line: rgb(255 255 255 / 8%) !important;
+  --st-line-2: rgb(255 255 255 / 13%) !important;
+  --st-well: rgb(0 0 0 / 26%) !important;
+  --st-good: #3fbf8a !important;
+}
+html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light .st-rows .hall-switch:not(.is-on) .hall-switch-track {
+  background: var(--st-line-2) !important;
+}
+html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light .st-rows .hall-switch:not(.is-on) .hall-switch-track i {
+  background: #d9dde1 !important;
+}
+html[data-aim-local]:not(#es) body :is(.hall-root, .hall-portal).hall-light :is(.st-seg button.is-active, .st-rows .hall-choice-options button.is-active, .st-rows .hall-crosshair-tabs button.is-active) {
+  color: var(--h-text) !important;
+  background: color-mix(in srgb, var(--h-accent) 20%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h-accent) 62%, transparent) !important;
+}
 html[data-aim-local]:not(#es) body [class*="al-wk-"] { --wk-red: var(--es-red); }
 html[data-aim-local]:not(#es) body .al-wkb { --wkb-cyan: #ffffff; --wkb-red: var(--es-red); --wkb-num: var(--es-head); --wkb-hud: var(--es-head); }
 html[data-aim-local]:not(#es) body .al-wkr { --wkr-cyan: #ffffff; --wkr-red: var(--es-red); --wkr-teal: var(--es-green); --wkr-num: var(--es-head); --wkr-hud: var(--es-head); }
@@ -586,11 +604,10 @@ body.al-training-active .aim-frame-meter { display:block; }
 }
 /* its row in Settings > Video > Stats */
 .es-shotgraph-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.es-shotgraph-seg { display: flex; flex: none; }
-.es-shotgraph-seg button { height: 34px; padding: 0 12px; border: 1px solid #272d39; background: #171b23; color: #d6d9df; font: 700 13px "Bahnschrift", "Segoe UI", sans-serif; font-stretch: 75%; text-transform: uppercase; cursor: pointer; }
-.es-shotgraph-seg button + button { border-left: none; }
-.es-shotgraph-seg button:hover { color: #fff; background: #1e232d; }
-.es-shotgraph-seg button.is-on { background: #ff4655; border-color: #ff4655; color: #fff; }
+.es-shotgraph-seg { display: flex; flex: none; gap: 2px; padding: 3px; background: var(--st-well, rgb(0 0 0 / 26%)); box-shadow: inset 0 0 0 1px var(--st-line, rgb(255 255 255 / 8%)); }
+.es-shotgraph-seg button { min-width: 50px; height: 30px; padding: 0 11px; border: 0; background: transparent; color: var(--h-text-muted, #9aa1ae); font: 700 12.5px var(--es-head, "Segoe UI", sans-serif); white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; }
+.es-shotgraph-seg button:hover { color: var(--h-text, #f4f5f7); }
+.es-shotgraph-seg button.is-on { color: var(--h-text, #f4f5f7); background: color-mix(in srgb, var(--h-accent, #ff4655) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h-accent, #ff4655) 62%, transparent); }
 /* right-hand bar buttons: icons only (names stay in the tooltip), same as the translated
    interface below, so English isn't crowded at 1920 px */
 @media (max-width: 2400px) {
@@ -2980,6 +2997,7 @@ html[data-aim-local]:not(#es) body .hall-gunwall::after {
 
 /* App name: Vaim in the bottom-right footer (the site sets it in --aim-local-footer). */
 :root, html[data-aim-local] { --aim-local-footer: "Vaim · Local training" !important; }
+html[data-aim-local][data-aim-lang="vi"] { --aim-local-footer: "Vaim · Luyện tập cục bộ" !important; }
 
 /* Community Workshop catalog: keep the focus on maps, creators, and play. */
 html[data-aim-local]:not(#es) body .pw .pw-stage {

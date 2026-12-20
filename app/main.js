@@ -86,11 +86,14 @@ const WORKSHOP_HIDE_CSS = COMMUNITY_WORKSHOP_ENABLED ? "" : `
   .hall-topnav .hall-tab[data-action="tab-pw"],
   .es-account-slot { display: none !important; }
 `;
+const NATIVE_ONLY_HIDE_CSS = `
+  [data-setting="nvidiaReflex"], [data-setting="rawInputBuffer"], [data-setting="scrollWeaponSwitch"] { display: none !important; }
+`;
 const HIDE_CSS = `
   .aim-ad-dock, .aim-ad-label, .aim-result-ad, .al-wk-ad-card, .map-ad-anchor,
   body > iframe.map-ad-unit, body > iframe.aim-ad-direct-banner,
   aside.aim-game-credit, details.contact-credit { display: none !important; }
-${WORKSHOP_HIDE_CSS}`;
+${WORKSHOP_HIDE_CSS}${NATIVE_ONLY_HIDE_CSS}`;
 
 // Restyled in-game menus (compact cards instead of full-screen text).
 const UI_CSS = fs.readFileSync(path.join(__dirname, "ui.css"), "utf-8");
@@ -171,6 +174,7 @@ const ENEMY_RANK_CARDS_JS = fs.readFileSync(path.join(__dirname, "enemy-rank-car
 // buddy-collection-v1 (unkwsr/open-aim PR 50, rank buddies only, 16 Dec 2026): lobby "Buddies" tab to pick
 // a gun buddy per weapon (buddy-collection.js) with a 3D preview (site/aim-viewmodel/buddy-preview.mjs).
 // Equip saves "es-gun-buddy-<weapon>"; the web 3D reads it in gun-buddy.mjs, the native engine via host settings.
+const KEY_LAYOUT_JS = fs.readFileSync(path.join(__dirname, "key-layout.js"), "utf-8"); // key-layout-v1
 const BUDDY_COLLECTION_JS = fs.readFileSync(path.join(__dirname, "buddy-collection.js"), "utf-8");
 // aim-rush-bots-v1: BOTS < n > row under the rank badge on the Aim Rush Layout 1 / 2 cards (aim-rush-bots-ui.js).
 const AIM_RUSH_BOTS_JS = fs.readFileSync(path.join(__dirname, "aim-rush-bots-ui.js"), "utf-8");
@@ -263,7 +267,7 @@ function themeFor(code) {
   });
 }
 const LANG_HEAD = `<script>(() => { let c = "vi";
-try { const saved = localStorage.getItem("aim-ui-lang"); if (${JSON.stringify(LANG_CODES)}.includes(saved)) c = saved; } catch {}
+try { const saved = localStorage.getItem("aim-ui-lang"); if (${JSON.stringify(LANG_CODES)}.includes(saved)) c = saved; if (localStorage.getItem("al-hall-theme-v1") === "light") localStorage.setItem("al-hall-theme-v1", "dark"); } catch {}
 document.documentElement.lang = c === "zh" ? "zh-CN" : c;
 if (c !== "en") document.write('<script src="${LANG_PACK}' + c + '.js"><\\/script>');
 else window.__aimLang = { ready: true, code: "en", t: s => s, protect() {} }; })();</script>`;
@@ -294,6 +298,7 @@ const UI_SCRIPTS = [
   ["COLLECTION", COLLECTION_JS],
   ["TARGET WORKSHOP", TARGET_WORKSHOP_JS],
   ["ENEMY RANK CARDS", ENEMY_RANK_CARDS_JS],
+  ["KEY LAYOUT", KEY_LAYOUT_JS],
   ["BUDDY COLLECTION", BUDDY_COLLECTION_JS],
   ["AIM RUSH BOTS", AIM_RUSH_BOTS_JS],
   ["MATCH LOBBY", MATCH_LOBBY_JS],
@@ -530,6 +535,19 @@ async function loadCommunityCards() {
       try { fs.writeFileSync(path.join(DOWNLOAD_DIR(), item.shareCode + ".json"), JSON.stringify({ item: kept.item, scene: kept.scene, at: kept.at })); } catch {}
     }
   }
+  // download-refresh-v1 (19 Dec 2026, user): a downloaded drill is played instead of the online one, so after its creator
+  // (or a moderator) updates it, the player kept the old version (Thom's ranked drills: no walls, no agent lock). A newer
+  // published version replaces the downloaded copy.
+  await Promise.all(uploads.map(async (item) => {
+    const kept = downloads().get(item.shareCode);
+    if (!kept || !item.updateTime || String(kept.scene?.updateTime || "") === String(item.updateTime)) return;
+    const scene = await workshopRead("/v1/scenes/" + item.shareCode);
+    if (!scene || String(scene.updateTime) !== String(item.updateTime)) return;
+    kept.scene = scene;
+    communitySceneCache.set(item.shareCode, scene); // score-gate-v2 compares with this one
+    kept.item = { ...kept.item, name: item.name, description: item.description || "", updateTime: item.updateTime };
+    try { fs.writeFileSync(path.join(DOWNLOAD_DIR(), item.shareCode + ".json"), JSON.stringify({ item: kept.item, scene: kept.scene, at: kept.at })); } catch {}
+  }));
   // workshop-idle-v1: a published drill's scene never changes, so it is read once per session (every refresh used to
   // re-read the scene of each drill without a summary: one D1 read per drill every 20 s).
   const entries = await Promise.all(uploads.map(async (item) => {
@@ -1837,6 +1855,7 @@ const STUDIO_SOURCE_BYTES = 300000;
 function studioSource(entry) {
   const drill = { ...entry.drill };
   delete drill.code; // this PC's own file code
+  delete drill.rebuilt; // recover-drills-v1: checked by its creator once it is published
   const source = { drill, type: entry.item.type || "basic" };
   return Buffer.byteLength(JSON.stringify(source)) <= STUDIO_SOURCE_BYTES - 200 ? source : null;
 }
@@ -1847,11 +1866,19 @@ const withSource = (send, entry) => {
 ipcMain.handle("aim:workshop:publish", async (_event, code, form) => {
   const entry = studio.all().find((item) => item.item.shareCode === code);
   if (!entry) throw new Error("Save the drill in Studio before publishing.");
+  if (untouchedCopy(entry)) throw new Error("Change something in this copy before you publish it."); // copy-drills-v1
   const scene = typeof entry.scene.doc === "string" ? JSON.parse(entry.scene.doc) : entry.scene.doc;
+  let description = typeof form?.description === "string" ? form.description.trim().slice(0, 500) : entry.item.description || "";
+  // copy-drills-v1: a copy of someone's drill always names the original
+  const credit = entry.drill?.basedOn?.name && basedOnText(entry.drill.basedOn);
+  if (credit && !description.endsWith(credit)) {
+    const own = description.replace(credit, " ").replace(/\s+/g, " ").trim().slice(0, 498 - credit.length).replace(/[\s.]+$/, "");
+    description = own ? own + ". " + credit : credit;
+  }
   return withSource((source) => workshopRequest("/v1/workshop", { method: "POST", authorized: true, body: {
     // publish-form-v1: the name and description typed in the Publish dialog, else the drill's own
     title: typeof form?.title === "string" && form.title.trim() ? form.title.trim().slice(0, 80) : entry.item.name,
-    description: typeof form?.description === "string" ? form.description.trim().slice(0, 500) : entry.item.description || "", scene,
+    description, scene,
     ...(source ? { source } : {}),
   } }), entry);
 });
@@ -1871,14 +1898,149 @@ ipcMain.handle("aim:workshop:update", async (_event, code, target, form) => {
   const entry = studio.all().find((item) => item.item.shareCode === code);
   if (!entry) throw new Error("Save the drill in Studio before updating.");
   const scene = typeof entry.scene.doc === "string" ? JSON.parse(entry.scene.doc) : entry.scene.doc;
-  return withSource((source) => workshopRequest(`/v1/own/${String(target).toLowerCase()}/update`, { method: "POST", authorized: true, body: {
+  const done = await withSource((source) => workshopRequest(`/v1/own/${String(target).toLowerCase()}/update`, { method: "POST", authorized: true, body: {
     title: typeof form?.title === "string" && form.title.trim() ? form.title.trim().slice(0, 80) : null,
     description: typeof form?.description === "string" ? form.description.trim().slice(0, 500) : null, scene,
     ...(source ? { source } : {}),
   } }), entry).catch(coachTools).finally(() => { communityCache = { at: 0, promise: null }; });
+  if (entry.drill?.rebuilt) { // recover-drills-v1: published now, so no reminder to check it any more
+    const { rebuilt, ...drill } = entry.drill;
+    try { studio.save({ drill, doc: scene, type: entry.item.type, keepTime: true }); } catch (error) { console.warn("Studio save:", error.message); }
+  }
+  return done;
 });
 // studio-source-v1: Edit in Studio. Gets the published drill's Studio copy and saves it as a NEW Studio drill (a copy
 // already on this PC is never overwritten). workshopCode makes Publish pick "Update: <that drill>". Returns its code.
+// edit-old-drills-v1 (19 Dec 2026, user): drills published before 1.6.1 have no Studio copy on the server. The published
+// scene still names the Studio file it was made from (meta.id = "studio-<code>"), so the creator's own file on this PC is
+// used instead. It may have been changed since it was published: local = true makes Studio say so.
+//
+// recover-drills-v1 (19 Dec 2026, user): that file may be deleted too. Order: a copy on this PC that plays the same as the
+// published drill, the same from a backup, then any copy on this PC, any backup, and last a Studio drill rebuilt from
+// the published one by the engine (not exact). local = "pc" | "backup" | "rebuilt" tells Studio what to say; same = it
+// plays like the published drill.
+const sceneDoc = (scene) => (typeof scene?.doc === "string" ? JSON.parse(scene.doc) : scene?.doc);
+const addedWall = (block) => /^lockwall-/.test(block?.id || ""); // walls-overlay-v1: put on the published drill afterwards
+// The scene without its name and locks, keys sorted, to compare two versions of a drill.
+function playsLike(doc) {
+  const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object"
+    ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+  const { meta, blocks, rules, ...rest } = doc;
+  const { buyMenu, lockAgent, abilities, ...play } = rules || {};
+  return JSON.stringify(sorted({ ...rest, rules: play, blocks: (blocks || []).filter((b) => !addedWall(b)) }));
+}
+// The published drill's locks, as the Studio writes them.
+function takeLocks(drill, rules) {
+  drill.round = { ...drill.round };
+  delete drill.round.lockAgent; delete drill.round.lockGun;
+  if (rules?.lockAgent !== undefined) drill.round.lockAgent = rules.lockAgent;
+  if (rules?.buyMenu === false) drill.round.lockGun = true;
+}
+// Invisible walls and locks added to the published drill later are not in the creator's file: put them in the copy,
+// or the next Update would take them off again.
+function keepAddedWalls(drill, doc, published) {
+  const walls = (published.blocks || []).filter(addedWall);
+  if (!walls.length) return doc;
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  drill.items = [...drill.items, ...walls.map((b, i) => ({
+    id: `air-added-${i + 1}`, kind: "wall", invisible: true, x: b.position.x, y: r3(b.position.y - b.size.y / 2), z: b.position.z,
+    length: b.size.x, height: b.size.y, turn: r3((b.rotationY || 0) * 180 / Math.PI),
+  }))];
+  takeLocks(drill, published.rules);
+  const rules = { ...doc.rules };
+  for (const k of ["buyMenu", "lockAgent", "abilities"]) {
+    if (published.rules?.[k] !== undefined) rules[k] = published.rules[k]; else delete rules[k];
+  }
+  return { ...doc, rules, blocks: [...doc.blocks, ...walls] };
+}
+// WebGL2 standalone: fetch exact Studio source copy from Vaim Workshop backend when available.
+async function rebuildStudioDrill(_published, _doc, target) {
+  if (!WORKSHOP_API_BASE) return null;
+  try {
+    const res = await workshopRequest(`/v1/scenes/${target}/source`);
+    const drill = res?.data?.drill;
+    if (!drill || !Array.isArray(drill.items)) return null;
+    const copy = { ...drill };
+    delete copy.code; delete copy.shareCode; delete copy.createTime;
+    return copy;
+  } catch {
+    return null;
+  }
+}
+async function editFromThisPc(target) {
+  const published = (await workshopRequest(`/v1/scenes/${target}`)).data;
+  const doc = sceneDoc(published);
+  if (!doc || doc.schemaVersion !== 2 || !doc.meta) throw new Error("The published drill could not be read.");
+  const made = /^studio-([a-f0-9]{16})$/i.exec(doc.meta.id || "")?.[1].toLowerCase();
+  const onPc = made && studio.all().find((item) => item.item.shareCode === made);
+  const copies = [...(onPc ? [{ entry: onPc, local: "pc" }] : []),
+    ...(made ? backups.studioDrills(made).map((b) => ({ ...b, local: "backup" })) : [])];
+  const live = playsLike(doc);
+  const same = copies.find((c) => { try { return playsLike(sceneDoc(c.entry.scene)) === live; } catch { return false; } });
+  const pick = same || copies[0];
+  let copy, scene;
+  if (pick) {
+    copy = { ...pick.entry.drill };
+    scene = keepAddedWalls(copy, sceneDoc(pick.entry.scene), doc);
+  } else {
+    copy = await rebuildStudioDrill(published, doc, target);
+    if (!copy) throw new Error("This drill has no Studio copy on this PC or in its backups, and it could not be rebuilt from the published version.");
+    copy.rebuilt = true; // Publish reminds to check it
+    scene = JSON.parse(JSON.stringify(doc)); // until it is saved in Studio it is still the published drill
+  }
+  delete copy.code;
+  copy.workshopCode = target;
+  if (typeof published.name === "string" && published.name.trim()) copy.name = published.name.trim().slice(0, 60);
+  // A note too long for Studio is left empty: Publish then keeps the published description.
+  const note = typeof published.description === "string" ? published.description : "";
+  copy.note = note.length <= 300 ? note : "";
+  const type = pick?.entry.item.type || published.type;
+  return { code: studio.save({ drill: copy, doc: scene, type }).code, local: pick?.local || "rebuilt", same: !!same };
+}
+// copy-drills-v1 (19 Dec 2026, user): any player gets their own Studio copy of any Workshop drill, read back from the
+// published drill. It never carries workshopCode, so Publish sends it as a new drill; only the creator (checked by the
+// service) updates the original. basedOn credits the original when the copy is published.
+// The service keeps this line when it ends the description (copy-credit-v1).
+const basedOnText = (from) => { const t = (v) => String(v).replace(/[<>"]/g, "").replace(/\s+/g, " ").trim(); return `Based on "${t(from.name)}" by ${t(from.by)}`; };
+// One copy at a time, the drill is asked for at most once in 5 minutes, and a copy that was not changed yet is opened
+// again: clicking a lot costs the service nothing and does not fill Studio.
+const COPY_CACHE_MS = 300000, copyReads = new Map();
+let copying = false;
+async function readForCopy(target) {
+  const kept = copyReads.get(target);
+  if (kept && Date.now() - kept.at < COPY_CACHE_MS) return kept.published;
+  const published = (await workshopRequest(`/v1/scenes/${target}`)).data;
+  copyReads.delete(target);
+  copyReads.set(target, { at: Date.now(), published });
+  if (copyReads.size > 20) copyReads.delete(copyReads.keys().next().value);
+  return published;
+}
+// Studio writes basedOn.print with the first save of a copy.
+const untouchedCopy = (entry) => !!entry.drill?.basedOn && !entry.drill.basedOn.print;
+ipcMain.handle("aim:workshop:copyToStudio", async (_event, code) => {
+  if (copying) throw new Error("A copy is already being opened.");
+  copying = true;
+  try { return await copyToStudio(code); } finally { copying = false; }
+});
+async function copyToStudio(code) {
+  if (!/^[a-f0-9]{16}$/i.test(String(code || ""))) throw new Error("Invalid drill.");
+  const target = String(code).toLowerCase();
+  const published = await readForCopy(target);
+  const doc = sceneDoc(published);
+  if (!doc || doc.schemaVersion !== 2 || !doc.meta) throw new Error("The published drill could not be read.");
+  const version = String(published.updateTime || "");
+  const before = studio.all().find((e) => untouchedCopy(e) && e.drill.basedOn.code === target && e.drill.basedOn.version === version);
+  if (before) return { code: before.item.shareCode, local: "copy" };
+  const copy = await rebuildStudioDrill(published, doc, target);
+  if (!copy) throw new Error("This drill can't be opened in Studio.");
+  const name = String(published.name || "").trim() || "My drill";
+  delete copy.workshopCode;
+  copy.rebuilt = true;
+  copy.basedOn = { code: target, version, name: name.slice(0, 80), by: String(published.authorNickname || "").trim().slice(0, 60) || "another player" };
+  copy.name = name.slice(0, 53).trim() + " (copy)";
+  copy.note = basedOnText(copy.basedOn);
+  return { code: studio.save({ drill: copy, doc: JSON.parse(JSON.stringify(doc)), type: published.type }).code, local: "copy" };
+}
 ipcMain.handle("aim:workshop:editInStudio", async (_event, code) => {
   if (!/^[a-f0-9]{16}$/i.test(String(code || ""))) throw new Error("Invalid drill.");
   const target = String(code).toLowerCase();
@@ -1886,6 +2048,7 @@ ipcMain.handle("aim:workshop:editInStudio", async (_event, code) => {
   try { result = await workshopRequest(`/v1/own/${target}/source`, { authorized: true }); }
   catch (error) {
     if (error.status === 404 && /^not found\.?$/i.test(error.message || "")) throw new Error("The workshop server has not been updated for Edit in Studio yet.");
+    if (error.status === 404 && /^No Studio copy/i.test(error.message || "")) return editFromThisPc(target); // edit-old-drills-v1
     throw error;
   }
   const data = result?.data;
@@ -1901,7 +2064,7 @@ ipcMain.handle("aim:workshop:editInStudio", async (_event, code) => {
 });
 ipcMain.handle("aim:workshop:pending", () => workshopRequest("/v1/mod/pending", { authorized: true }));
 ipcMain.handle("aim:workshop:moderate", (_event, code, action) => {
-  if (!/^[a-f0-9]{16}$/i.test(code) || !["approve", "reject", "hide", "unhide", "pin", "unpin", "delete", "ban", "coach", "uncoach", "rank", "unrank"].includes(action)) {
+  if (!/^[a-f0-9]{16}$/i.test(code) || !["approve", "reject", "hide", "unhide", "pin", "unpin", "delete", "ban", "coach", "uncoach", "rank", "unrank", "resetboard"].includes(action)) {
     throw new Error("Invalid moderation request.");
   }
   return workshopRequest(`/v1/mod/${code}/${action}`, { method: "POST", authorized: true })
@@ -2008,6 +2171,9 @@ app.whenReady().then(async () => {
   } catch (err) {
     const msg = err && err.code === "EADDRINUSE"
       ? `Port ${PORT} is already in use by another program.\n\nClose it (for example a running aim_offline.py) and start Vaim again, or start it on another port with --port=<number> (for example --port=8001). Settings and training history are saved per port, and Discord sign-in for the Community Workshop only works on the usual port.`
+      : err && err.code === "EACCES"
+      // odd-pcs-v1: Hyper-V, WSL and Docker make Windows reserve port ranges that can include ours.
+      ? `Windows does not let Vaim use port ${PORT}. This usually happens when Hyper-V, WSL, Docker or a VPN has reserved it.\n\nRestart your PC and start Vaim again. If it still happens, open Command Prompt as administrator and run these two lines, then start Vaim:\nnet stop winnat\nnet start winnat`
       : `Could not start the local game server on port ${PORT}:\n${err && err.message}`;
     dialog.showErrorBox("Vaim", msg);
     app.quit();

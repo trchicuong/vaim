@@ -46,7 +46,7 @@ Chọn một trong 12 bản đồ có sẵn hoặc tự dựng khu tập từ đ
 
 ## Đặc vụ, Skin, Gun Buddies 3D và Ngắm bắn
 
-- Nhấn **N** trong trận để đổi nhanh **7 đặc vụ**: **Jett**, **Neon**, **Chamber**, **Reyna**, **Iso**, **Raze** và **Cypher** (`Trapwire`, `Cyber Cage`, `Spycam`).
+- Nhấn **N** trong trận để đổi nhanh **6 đặc vụ**: **Jett**, **Neon**, **Chamber**, **Reyna**, **Iso** và **Raze**.
 - Đổi skin vũ khí và cận chiến ngay trong **menu tạm dừng (`Esc`)** mà không cần chơi lại vòng; hỗ trợ kho skin đa dạng cho `Ghost`, `Sheriff`, `Vandal`, `Phantom`, `Guardian`, `Operator` và `Melee`.
 - **Tab Gun Buddies 3D:** Gắn và xoay xem trước 3D móc treo súng (**Immortal**, **Radiant**) riêng cho từng vũ khí (Ghost, Sheriff, Vandal, Phantom, Guardian, Operator).
 - Hỗ trợ **Warden**, **Bandit**, ngắm **ADS** trên súng trường/SMG/súng nặng và ống ngắm **Sniper zoom 2x** cho Marshal, Outlaw, Operator.
@@ -63,13 +63,13 @@ Chọn một trong 12 bản đồ có sẵn hoặc tự dựng khu tập từ đ
 ## Hiệu năng, Âm thanh và Tùy biến
 
 - **Dedicated Web Worker 128-tick:** Dựng hình WebGL 2 trên `OffscreenCanvas` tách khỏi luồng giao diện, hỗ trợ nhập chuột độ trễ thấp qua `SharedArrayBuffer`.
-- **Hiển thị & Điều khiển:** Khởi động toàn màn hình và tự lấy lại focus sau Alt+Tab; tùy chọn **Display mode** (`Fullscreen` / `Windowed fullscreen` / `Windowed`), `F11` chuyển nhanh, phím `Esc` tạm dừng không thoát toàn màn hình; giới hạn FPS (`Match display` / `Unlimited` / `30–1000 FPS`); bật/tắt **cuộn chuột đổi súng**, phím đổi nhanh vũ khí vừa dùng và tùy chọn **tự động tập lại khi bị bot hạ**.
+- **Hiển thị & Điều khiển:** Khởi động toàn màn hình và tự lấy lại focus sau Alt+Tab; tùy chọn **Display mode** (`Fullscreen` / `Windowed fullscreen` / `Windowed`), `F11` chuyển nhanh, phím `Esc` tạm dừng không thoát toàn màn hình; giới hạn FPS (`Match display` / `Unlimited` / `30–1000 FPS`); phím đổi nhanh vũ khí vừa dùng và tùy chọn **tự động tập lại khi bị bot hạ**.
 - **Hình ảnh & Tối ưu máy yếu:** **Map Color Grade** (`Stock` / `Warm` / `High-vis`), **Movement & Deadzone HUD**, **Smooth aim**, **Map culling**, **Map textures (Flat)**, **Map lamps (2 nearest)**, **Sky background**, **Compatibility preset**, **Bot ragdoll** và **Blood**.
 - **Audio Mix & Phân tích:** Hai thanh trượt tách riêng âm lượng tiếng súng và tiếng hạ gục (`0–200%`), chuẩn hóa độ lớn giữa các skin, bộ tiếng Default Vandal mới, **Shooting-error graph** và **Replay 2D**.
 
 ## Tiếng Việt mặc định, Cấu hình VALORANT và Sao lưu
 
-- **Giao diện Tiếng Việt mặc định:** Đặt Tiếng Việt làm ngôn ngữ khởi đầu (hơn **4.817 chuỗi** đã dịch, phủ 100%, hỗ trợ chuyển sang English, 한국어, 日本語, 中文 trong _Cài đặt > Ngôn ngữ_).
+- **Giao diện Tiếng Việt mặc định:** Đặt Tiếng Việt làm ngôn ngữ khởi đầu (hơn **5.600 chuỗi** đã dịch, phủ 100%, hỗ trợ chuyển sang English, 한국어, 日本語, 中文 trong _Cài đặt > Ngôn ngữ_).
 - **Nhập cài đặt từ VALORANT:** Đọc trực tiếp file cấu hình để nhập độ nhạy (hipfire, ADS, Scope), tâm ngắm (crosshair), phím tắt và VSync, kèm xem trước và Hoàn tác.
 - **Sens tools:** Tính eDPI, cm/360 và quy đổi độ nhạy từ CS2, Apex Legends, Overwatch 2, Call of Duty, Destiny 2.
 - **Offline cốt lõi, Sao lưu tự động & Cập nhật gọn nhẹ:** Toàn bộ bài tập gốc, Studio 3D, kỷ lục và cài đặt luôn hoạt động Offline 100%, lưu tại `%APPDATA%\Vaim` và tự động sao lưu mỗi lần khởi động sang `%APPDATA%\Vaim-Backups` (bao gồm cả lượt chạy/bot Studio và `shell-settings.json`, giữ 10 bản gần nhất). Khi có bản mới, ứng dụng hỗ trợ tự cập nhật nhanh **Delta Patch** an toàn kèm cơ chế tự phục hồi nếu bị gián đoạn.

@@ -7,10 +7,10 @@ const labels = {'Loading scenario assets':'Preparing assets','Loading map, bots 
 function failReason(msg) {
   const plain = /did not start within/.test(msg) ? 'The game engine took too long to start.'
     : /engine exit|engine error|not connected|pipe/.test(msg) ? 'The game engine closed unexpectedly.'
-    : /is missing from|engine is missing|not built/.test(msg) ? 'The game engine file is missing. Run the openVaim setup again.'
+    : /is missing from|engine is missing|not built/.test(msg) ? 'The game engine file is missing. Run the Vaim setup again.'
     : /is not ported|unknown agent|unknown map/.test(msg) ? 'This drill uses something the game cannot play yet.'
     : /drill not readable/.test(msg) ? 'This drill file could not be read.'
-    : /assets did not load|Map pack was not found/i.test(msg) ? 'Game files are missing or damaged. Run the openVaim setup again.'
+    : /assets did not load|Map pack was not found/i.test(msg) ? 'Game files are missing or damaged. Run the Vaim setup again.'
     : '';
   const tech = msg.replace(/drill "[^"]*": /, '').slice(0, 160);
   return plain ? plain + ' (' + tech + ')' : tech;
